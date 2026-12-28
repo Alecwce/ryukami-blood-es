@@ -1,0 +1,201 @@
+---
+import { ArrowRight, BookOpen, Download, ShieldAlert, Terminal } from '@lucide/svelte';
+import AndeanHeroScene from '../components/AndeanHeroScene.astro';
+import BloodRustComparator from '../components/BloodRustComparator.svelte';
+import ChakanaProgress from '../components/ChakanaProgress.svelte';
+import PixelDragonLlama from '../components/PixelDragonLlama.astro';
+import TocapuDivider from '../components/TocapuDivider.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { COURSE_META, EXTENDED_MODULES } from '../lib/courseData';
+---
+
+<BaseLayout
+  title="Blood desde Cero ES · Taller Andino de Alex II Lazo | Ryukami Academy"
+  description="Aprende Blood v0.0.25 en español construyendo un analizador de conflictos de skills para agentes IA comparado con Rust. Diseño Pixel Art Andino Moderno."
+>
+  <!-- HERO: Andean Cyber-Loom -->
+  <section class="relative overflow-hidden border-b-2 border-[var(--line-strong)] pt-12 pb-44 sm:pt-16 sm:pb-56">
+    <div class="wrap relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="badge-pixel badge-blood">BLOOD v{COURSE_META.bloodVersion} · PRE-ALFA</span>
+          <span class="badge-pixel badge-ok">VM VERIFICADA 7/7</span>
+          <span class="badge-pixel badge-inti">ESPAÑOL · JUNÍN, PE</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl text-[var(--ink)] tracking-tight">
+          BLOOD<br />
+          <span class="text-[var(--blood)]">DESDE CERO</span>
+        </h1>
+
+        <p class="max-w-[58ch] text-base sm:text-lg leading-relaxed text-[var(--sub)]">
+          Aprende el lenguaje de sistemas de Anomaly construyendo un <strong class="text-[var(--ink)]">analizador de conflictos de skills</strong> para agentes IA — paso a paso, con pruebas reales en <code class="font-mono text-[var(--laguna)]">blood test --engine vm</code> y comparado con <strong class="text-[var(--ink)]">Rust {COURSE_META.rustVersion}</strong>.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="/clases/clase-01/" class="btn-blood">
+            <span>Empezar Clase 1</span>
+            <ArrowRight size={15} />
+          </a>
+          <a href="/referencia/" class="btn-ghost">
+            <BookOpen size={15} />
+            <span>Ver referencia</span>
+          </a>
+        </div>
+
+        <p class="font-mono text-xs text-[var(--muted)]">
+          Por <strong class="text-[var(--ink)]">{COURSE_META.author}</strong> · {COURSE_META.brand} · Store <code class="text-[var(--inti)]">{COURSE_META.bloodVintage}</code>
+        </p>
+      </div>
+
+      <div class="lg:col-span-5 flex flex-col items-center">
+        <div class="pixel-frame relative w-full max-w-[330px] p-6 bg-[color-mix(in_srgb,var(--surface)_92%,transparent)]">
+          <div class="flex items-center justify-between border-b border-[var(--line)] pb-3 font-mono text-[11px] text-[var(--sub)]">
+            <span class="text-[var(--inti)]">DRAGÓN-LLAMA // v{COURSE_META.bloodVersion}</span>
+            <span>x86_64</span>
+          </div>
+          <div class="pixel-float mx-auto my-3 w-[220px] sm:w-[248px]">
+            <PixelDragonLlama />
+          </div>
+          <div class="border-t border-[var(--line)] pt-3 flex items-center justify-between font-mono text-[11px]">
+            <span class="text-[var(--laguna)]">view str</span>
+            <span class="text-[var(--ok)]">ok: check</span>
+            <span class="text-[var(--blood)]">MemFs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <AndeanHeroScene />
+  </section>
+
+  <!-- COMPARADOR INTERACTIVO -->
+  <section id="comparador" class="wrap py-16 sm:py-20 space-y-8">
+    <div class="max-w-2xl space-y-3">
+      <h2 class="text-xl sm:text-2xl text-[var(--ink)]">BLOOD VS. RUST EN CÓDIGO REAL</h2>
+      <p class="text-base text-[var(--sub)]">
+        Compara las tres piezas que más cambian la experiencia diaria: vistas sin lifetimes explícitos, pruebas integradas y efectos tipados.
+      </p>
+    </div>
+
+    <BloodRustComparator client:load />
+  </section>
+
+  <TocapuDivider tone="inti" />
+
+  <!-- RUTA DE 8 CLASES + CHAKANA -->
+  <section id="clases" class="wrap py-16 sm:py-20 space-y-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div class="max-w-2xl space-y-3">
+        <h2 class="text-xl sm:text-2xl text-[var(--ink)]">RUTA PILOTO · 8 CLASES</h2>
+        <p class="text-base text-[var(--sub)]">
+          Empezamos contando duplicados con un entero y terminamos comparando el CLI completo de solo lectura en Blood y Rust.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/inicio/main.blood" download class="badge-pixel badge-ok hover:underline">
+          <Download size={12} /> inicio/main.blood
+        </a>
+        <a href="/radar/main.blood" download class="badge-pixel badge-laguna hover:underline">
+          <Download size={12} /> radar/main.blood
+        </a>
+        <a href="/radar/radar.rs" download class="badge-pixel badge-inti hover:underline">
+          <Download size={12} /> radar.rs
+        </a>
+      </div>
+    </div>
+
+    <ChakanaProgress client:load />
+  </section>
+
+  <TocapuDivider tone="blood" />
+
+  <!-- INSTALACIÓN REAL EN LINUX -->
+  <section id="instalar" class="wrap py-16 sm:py-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-4">
+        <h2 class="text-xl sm:text-2xl text-[var(--ink)]">INSTALACIÓN LINUX x86_64</h2>
+        <p class="text-base text-[var(--sub)]">
+          Verificada en una HP 250 G7 (<code class="font-mono text-[var(--laguna)]">i5-1035G1 AVX2 · glibc 2.39</code>). Puedes verificar y probar lógica pura sin Clang usando <code class="font-mono text-[var(--inti)]">--engine vm</code>.
+        </p>
+
+        <div class="border-2 border-[var(--blood)] bg-[color-mix(in_srgb,var(--blood)_10%,transparent)] p-4 text-sm leading-relaxed text-[var(--ink)]">
+          <div class="flex items-center gap-2 font-pixel text-[11px] text-[var(--blood)] mb-1.5">
+            <ShieldAlert size={15} />
+            <span>Aviso Pre-Alfa</span>
+          </div>
+          <p class="text-[var(--sub)]">
+            No uses Blood <code class="font-mono text-[var(--ink)]">v{COURSE_META.bloodVersion}</code> en producción ni para criptografía real. En Android/Termux, empieza en Linux x86_64 compatible; ARM64 por sí solo no garantiza soporte.
+          </p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 pixel-panel overflow-hidden">
+        <div class="flex items-center gap-2 border-b-2 border-[var(--line-strong)] bg-[var(--elevated)] px-4 py-2.5 font-mono text-xs text-[var(--inti)]">
+          <Terminal size={14} />
+          <span>terminal · linux-x86_64</span>
+        </div>
+        <pre class="overflow-x-auto bg-[#0b0a14] p-5 font-mono text-xs sm:text-[13px] leading-relaxed text-[#f5f1e6]"><code># 1. Instalar Blood en tu usuario (~/.blood)
+curl -fsSL https://blood-lang.org/install.sh | sh
+export PATH="$HOME/.blood/bin:$PATH"
+
+# 2. Verificar versión y proyecto piloto
+blood --version
+# blood 0.0.25 (store vintage #e480e909)
+
+blood new radar &amp;&amp; cd radar
+blood check
+# ok: check
+
+# 3. Correr pruebas puras SIN necesitar Clang
+blood test --engine vm
+# ok listed=0 picked=7 executed=7 passed=7 failed=0 skipped=0 refused=0
+
+# 4. Opcional: compilar binarios nativos y pruebas MemFs
+sudo apt install -y clang lld
+blood test &amp;&amp; blood run</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <TocapuDivider tone="laguna" />
+
+  <!-- DATASET Y TEMARIO EXTENDIDO -->
+  <section class="wrap py-16 sm:py-20 space-y-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-4">
+        <h2 class="text-xl text-[var(--ink)]">DATASET DE PRÁCTICA</h2>
+        <p class="text-sm text-[var(--sub)]">
+          Las Clases 3–8 procesan este archivo ficticio (<a href="/inventario.csv" download class="text-[var(--laguna)] underline">inventario.csv</a>): 6 filas, 4 IDs únicos y 3 definiciones adicionales repartidas entre <code class="font-mono text-[var(--inti)]">review</code> y <code class="font-mono text-[var(--inti)]">deploy</code>.
+        </p>
+        <div class="pixel-panel overflow-hidden">
+          <pre class="bg-[#0b0a14] p-4 font-mono text-xs leading-relaxed text-[#f5f1e6]"><code>id,origen
+review,global
+deploy,proyecto
+review,proyecto
+format,global
+deploy,equipo
+review,equipo</code></pre>
+          <div class="border-t border-[var(--line-strong)] bg-[var(--elevated)] px-4 py-2.5 font-mono text-xs text-[var(--ok)]">
+            Salida esperada: deploy: 1 · review: 2
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <h2 class="text-xl text-[var(--ink)]">TEMARIO EXTENDIDO (15 MÓDULOS)</h2>
+        <p class="text-sm text-[var(--sub)]">
+          Hoja de ruta completa para expandir esta web conforme Blood avance hacia <code class="font-mono text-[var(--inti)]">1.0</code>.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+          {EXTENDED_MODULES.map(([num, label]) => (
+            <div class="border border-[var(--line-strong)] bg-[var(--surface)] p-3 flex items-start gap-2.5">
+              <span class="font-pixel text-[11px] text-[var(--blood)] shrink-0">{num}</span>
+              <span class="text-xs leading-snug text-[var(--sub)]">{label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

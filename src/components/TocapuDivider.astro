@@ -1,0 +1,35 @@
+---
+// Decorative Andean stepped geometric border (tocapu / chakana rhythm)
+interface Props {
+  tone?: 'inti' | 'blood' | 'laguna';
+}
+const { tone = 'inti' } = Astro.props;
+const accent = tone === 'blood' ? 'var(--blood)' : tone === 'laguna' ? 'var(--laguna)' : 'var(--inti)';
+---
+
+<div class="tocapu-divider" aria-hidden="true">
+  <svg width="100%" height="20" viewBox="0 0 1200 20" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+    <rect x="0" y="9" width="1200" height="2" fill="var(--line-strong)" />
+    {Array.from({ length: 15 }, (_, i) => {
+      const x = i * 80 + 28;
+      return (
+        <g transform={`translate(${x}, 2)`}>
+          <rect x="6" y="0" width="12" height="16" fill="var(--bg)" />
+          <rect x="8" y="0" width="8" height="4" fill={i % 3 === 1 ? 'var(--blood)' : accent} />
+          <rect x="4" y="4" width="16" height="8" fill={i % 3 === 1 ? 'var(--blood)' : accent} />
+          <rect x="8" y="12" width="8" height="4" fill={i % 3 === 1 ? 'var(--blood)' : accent} />
+          <rect x="10" y="6" width="4" height="4" fill="var(--bg)" />
+        </g>
+      );
+    })}
+  </svg>
+</div>
+
+<style>
+  .tocapu-divider {
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+    opacity: 0.9;
+  }
+</style>

@@ -1,0 +1,53 @@
+---
+title: "Archivos y errores explícitos"
+num: 5
+summary: "Declara capacidades de disco y errores tipados con needs y fails después del tipo de retorno."
+duration: "14 min"
+status: "vm-parcial"
+statusLabel: "Check OK · Nativo"
+bloodVersion: "0.0.25"
+verifiedNote: "blood check: ok · ejecución de disco requiere Clang 16+ (nativo)"
+---
+
+En **Blood**, una función no puede tocar el disco a escondidas. Si lee archivos, **debe declararlo en su firma**.
+
+## 1. Efectos tipados (`needs` y `fails`)
+
+Observa el orden exacto de la firma en **`blood 0.0.25`** (siempre **después** de `-> str`):
+
+```blood
+fn leer(ruta: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text(ruta)?
+}
+```
+
+- `needs { std.sys.Fs }` indica qué **servicio** requiere la función.
+- `fails { std.sys.IoError, std.Malformed }` indica exactamente qué errores puede propagar `?` (fallo de E/S o UTF-8 inválido).
+- A diferencia de funciones puras como `extra_definitions` o `informe`, un revisor (o un agente IA) sabe al instante leyendo la firma si la función tiene efectos secundarios.
+
+## 2. Archivo vacío vs. archivo inexistente
+
+| Caso | Qué ocurre |
+| :--- | :--- |
+| `"inventario.csv"` existe pero está vacío | `leer` devuelve `""` y `informe("")` devuelve `""` |
+| `"no-existe.csv"` no existe | `leer` falla explícitamente con `std.sys.IoError` |
+| `"binario.bin"` tiene bytes UTF-8 inválidos | `leer` falla explícitamente con `std.Malformed` |
+
+## 3. Estado real en tu máquina
+
+En esta laptop sin Clang 16+, el comprobador estático **valida completamente los tipos y efectos**:
+
+```text
+$ blood check
+ok: check
+```
+
+Para ejecutar `leer` contra archivos reales en disco necesitarás instalar el enlazador nativo:
+
+```bash
+sudo apt install clang lld
+```
+
+## 4. Regla de alcance
+
+Nuestro analizador **solo lee**: nunca llama `std.sys.write_text` en producción ni borra *skills* automáticamente. Antes de decidir qué instrucción gana, consulta las reglas oficiales del agente (por ejemplo [OpenCode skills](https://opencode.ai/docs/skills/)).

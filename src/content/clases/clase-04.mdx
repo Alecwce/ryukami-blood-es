@@ -1,0 +1,82 @@
+---
+title: "Colecciones y agrupación"
+num: 4
+summary: "Agrupa las filas por identificador con Map<str, Vec<str>> y comprueba que el orden no altera el informe."
+duration: "15 min"
+status: "verificada"
+statusLabel: "Verificada en VM"
+bloodVersion: "0.0.25"
+verifiedNote: "blood test --engine vm: test \"orden estable\" passed"
+---
+
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
+Recordemos la trampa de la **Clase 2**: no puedes sumar todo antes de agrupar por `id`. Aquí usamos `Map<str, Vec<str>>` (ambos están en el `@prelude` de Blood `0.0.25`, no hace falta importar `std.collections`).
+
+## 1. Agrupando filas por `id`
+
+```blood
+fn agrupar(texto: str) -> Map<str, Vec<str>> {
+    let grupos = Map.new<str, Vec<str>>()
+    let filas = texto.lines()
+    for i in 1..filas.len() {
+        let .Some(fila) = registro(filas[i]) else { continue }
+        let fuentes = grupos.remove(fila.0).unwrap_or(Vec.new<str>())
+        fuentes.push(fila.1)
+        grupos.insert(fila.0, fuentes)
+    }
+    grupos
+}
+```
+
+### Dos modismos clave de Blood `0.0.25`
+
+- `let .Some(fila) = registro(filas[i]) else { continue }` descarta líneas inválidas con claridad.
+- `grupos.remove(fila.0).unwrap_or(Vec.new<str>())` mueve la propiedad del vector fuera del mapa, añade la nueva fuente y la vuelve a insertar sin copias innecesarias ni contadores de referencia ocultos.
+- No hace falta `let mut`: en Blood los enlaces se pueden mutar si son exclusivos (`fuentes.push(...)`).
+
+## 2. Generando un informe determinista
+
+Un buen CLI no depende del orden en que venían las líneas del archivo. Extraemos las llaves, las ordenamos con `ids.sort()` e interpolamos con `"$salida$id: $extra\n"`:
+
+```blood
+fn informe(texto: str) -> str {
+    let grupos = agrupar(texto)
+    let ids = Vec.new<str>()
+    for id in grupos.keys_view() { ids.push(id.clone()) }
+    ids.sort()
+    let salida = ""
+    for id in ids {
+        if grupos.lookup(id) is .Some(fuentes) {
+            let extra = extra_definitions(fuentes.len())
+            if extra > 0 { salida = "$salida$id: $extra\n" }
+        }
+    }
+    salida
+}
+```
+
+## 3. Prueba de invarianza (verificada en VM)
+
+```blood
+test "orden estable" {
+    let a = "id,origen\nreview,global\ndeploy,proyecto\nreview,proyecto\nformat,global\ndeploy,equipo\nreview,equipo\n"
+    let b = "id,origen\nreview,equipo\ndeploy,equipo\nformat,global\nreview,proyecto\ndeploy,proyecto\nreview,global\n"
+    assert agrupar(a).len() == 3
+    assert informe(a) == "deploy: 1\nreview: 2\n"
+    assert informe(a) == informe(b)
+    assert informe("") == ""
+}
+```
+
+<PredictionChallenge
+  client:load
+  prompt="¿Por qué `format` NO aparece en la salida de `informe(a)`?"
+  options={[
+    "Porque `registro()` la descarta al tener `global`.",
+    "Porque `format` solo tiene 1 definición, así que `extra` es 0.",
+    "Porque `ids.sort()` solo conserva las dos primeras llaves."
+  ]}
+  correctIndex={1}
+  explanation="`agrupar(a).len()` es `3` (`review`, `deploy`, `format`), pero el informe solo imprime conflictos (`extra > 0`)."
+/>

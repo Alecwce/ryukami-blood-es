@@ -1,0 +1,127 @@
+---
+import { getCollection, render } from 'astro:content';
+import { ArrowLeft, ArrowRight, CircleCheck, Clock } from '@lucide/svelte';
+import LessonCompleteButton from '../../components/LessonCompleteButton.svelte';
+import TocapuDivider from '../../components/TocapuDivider.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { COURSE_META } from '../../lib/courseData';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('clases')).sort((a, b) => a.data.num - b.data.num);
+  return entries.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: idx > 0 ? entries[idx - 1] : null,
+      next: idx < entries.length - 1 ? entries[idx + 1] : null,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+
+const badgeCls =
+  entry.data.status === 'verificada'
+    ? 'badge-ok'
+    : entry.data.status === 'vm-parcial'
+      ? 'badge-inti'
+      : 'badge-laguna';
+---
+
+<BaseLayout
+  title={`Clase ${String(entry.data.num).padStart(2, '0')}: ${entry.data.title} · Blood desde Cero ES`}
+  description={entry.data.summary}
+>
+  <article class="wrap py-12 sm:py-16" data-pagefind-body>
+    <nav aria-label="Ruta de la clase" class="mb-8 font-mono text-xs text-[var(--sub)] flex flex-wrap items-center gap-2">
+      <a href="/" class="hover:text-[var(--inti)] hover:underline">Inicio</a>
+      <span>/</span>
+      <a href="/#clases" class="hover:text-[var(--inti)] hover:underline">8 Clases</a>
+      <span>/</span>
+      <span class="text-[var(--inti)]">Clase {String(entry.data.num).padStart(2, '0')}</span>
+    </nav>
+
+    <header class="pixel-panel p-6 sm:p-8 mb-10 space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="badge-pixel badge-blood font-pixel">CLASE {String(entry.data.num).padStart(2, '0')} / 08</span>
+        <span class={`badge-pixel ${badgeCls}`}>{entry.data.statusLabel}</span>
+        <span class="badge-pixel">Blood v{entry.data.bloodVersion}</span>
+        <span class="badge-pixel"><Clock size={12} /> {entry.data.duration}</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl text-[var(--ink)]">{entry.data.title}</h1>
+      <p class="max-w-[65ch] text-base text-[var(--sub)]">{entry.data.summary}</p>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-4">
+        <p class="inline-flex items-center gap-2 font-mono text-xs text-[var(--ok)]">
+          <CircleCheck size={14} class="shrink-0" />
+          <span>{entry.data.verifiedNote}</span>
+        </p>
+        <LessonCompleteButton client:load slug={entry.id} />
+      </div>
+    </header>
+
+    <div class="lesson-prose">
+      <Content />
+    </div>
+
+    <div class="my-12">
+      <TocapuDivider tone="inti" />
+    </div>
+
+    <nav aria-label="Navegación entre clases" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {prev ? (
+        <a
+          href={`/clases/${prev.id}/`}
+          class="group border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--inti)]"
+        >
+          <span class="flex items-center gap-1.5 font-mono text-xs text-[var(--sub)]">
+            <ArrowLeft size={14} /> Clase anterior
+          </span>
+          <span class="mt-2 block font-pixel text-xs text-[var(--ink)] group-hover:text-[var(--inti)]">
+            {String(prev.data.num).padStart(2, '0')} · {prev.data.title}
+          </span>
+        </a>
+      ) : (
+        <a
+          href="/"
+          class="group border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--inti)]"
+        >
+          <span class="flex items-center gap-1.5 font-mono text-xs text-[var(--sub)]">
+            <ArrowLeft size={14} /> Volver al inicio
+          </span>
+          <span class="mt-2 block font-pixel text-xs text-[var(--ink)] group-hover:text-[var(--inti)]">
+            Chakana de progreso
+          </span>
+        </a>
+      )}
+
+      {next ? (
+        <a
+          href={`/clases/${next.id}/`}
+          class="group border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 text-left sm:text-right transition-colors hover:border-[var(--inti)]"
+        >
+          <span class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--sub)]">
+            Siguiente clase <ArrowRight size={14} />
+          </span>
+          <span class="mt-2 block font-pixel text-xs text-[var(--ink)] group-hover:text-[var(--inti)]">
+            {String(next.data.num).padStart(2, '0')} · {next.data.title}
+          </span>
+        </a>
+      ) : (
+        <a
+          href="/referencia/"
+          class="group border-2 border-[var(--inti)] bg-[var(--surface)] p-5 text-left sm:text-right transition-colors hover:bg-[var(--elevated)]"
+        >
+          <span class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--inti)]">
+            Siguiente paso <ArrowRight size={14} />
+          </span>
+          <span class="mt-2 block font-pixel text-xs text-[var(--ink)]">
+            Cheat-sheet de Blood v{COURSE_META.bloodVersion}
+          </span>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>

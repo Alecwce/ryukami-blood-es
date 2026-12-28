@@ -1,0 +1,118 @@
+---
+title: "¿Cuántas instrucciones encontré dos veces?"
+num: 1
+summary: "Escribe extra_definitions y mayor (view str) y comprueba 7 tests reales en la VM de Blood 0.0.25."
+duration: "12 min"
+status: "verificada"
+statusLabel: "Verificada en VM"
+bloodVersion: "0.0.25"
+verifiedNote: "blood check: ok · blood test --engine vm: 7 passed, 0 failed"
+---
+
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
+> Tengo una regla de revisión de código en mi carpeta global y otra con el mismo nombre en el proyecto. ¿Son dos instrucciones distintas? Hoy aprendes **Blood** contando cuántas definiciones sobran si el agente solo puede elegir una por identificador.
+
+## 1. Preparación rápida (con o sin Clang)
+
+En **Linux x86_64** (`glibc 2.27+`, CPU `Haswell/Zen+`):
+
+```bash
+curl -fsSL https://blood-lang.org/install.sh | sh
+export PATH="$HOME/.blood/bin:$PATH"
+
+blood new radar
+cd radar
+blood check
+blood test --engine vm
+```
+
+> **Dato real de esta laptop:** sin Clang 16+ instalado, `blood check` pasa al instante y **`blood test --engine vm`** ejecuta todas las pruebas puras sin enlazar binarios nativos. Para compilar con `blood run` necesitarás `sudo apt install clang lld`.
+
+## 2. La función `extra_definitions` y `view str`
+
+Imagina tres archivos que declaran el mismo identificador de *skill*. Hay tres definiciones pero un solo ID: **dos definiciones adicionales** merecen revisión.
+
+| Definiciones del mismo ID | Adicionales esperadas |
+| ---: | ---: |
+| 0 | 0 |
+| 1 | 0 |
+| 2 | 1 |
+| 3 | 2 |
+| 5 | 4 |
+
+Este código vive intacto en [`/inicio/main.blood`](/inicio/main.blood):
+
+```blood
+fn extra_definitions(copies: u64) -> u64 {
+    if copies > 1 { copies - 1 } else { 0 }
+}
+
+fn mayor(a: str, b: str) -> view str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+test "empty inventory" {
+    assert extra_definitions(0) == 0
+}
+
+test "one definition" {
+    assert extra_definitions(1) == 0
+}
+
+test "two sources" {
+    assert extra_definitions(2) == 1
+}
+
+test "three sources" {
+    assert extra_definitions(3) == 2
+}
+
+test "five sources" {
+    assert extra_definitions(5) == 4
+}
+
+test "mayor view str" {
+    assert mayor("rust", "blood") == "blood"
+}
+```
+
+### Desglose rápido
+
+- `fn` define una función y `u64` es un entero sin signo de 64 bits (permite contar desde cero).
+- `if copies > 1` evita restar `1` cuando `copies` es `0`.
+- `view str` devuelve una vista prestada sin copiar texto **y sin escribir lifetimes `<'a>`**.
+- `s.len()` es un método (en Blood `0.0.25` lleva paréntesis).
+- `test "..." { assert ... }` vive dentro del mismo lenguaje.
+
+## 3. Salida real verificada en Blood `0.0.25`
+
+```text
+$ blood --version
+blood 0.0.25 (store vintage #e480e909)
+
+$ blood check
+ok: check
+
+$ blood test --engine vm
+ok listed=0 picked=7 executed=7 passed=7 failed=0 skipped=0 refused=0
+```
+
+*(Incluye la prueba inicial `greets` que crea `blood new radar`.)*
+
+<PredictionChallenge
+  client:load
+  prompt="Si cambias `if copies > 1` por `if copies > 2`, ¿qué prueba fallará primero y por qué?"
+  options={[
+    "empty inventory (0), porque devolverá 1.",
+    "two sources (2), porque devolverá 0 en lugar de 1.",
+    "five sources (5), porque devolverá 3 en lugar de 4."
+  ]}
+  correctIndex={1}
+  explanation="Con `copies > 2`, el caso borde `2` entra en la rama `else` y devuelve `0`. Probar solo números grandes nunca habría atrapado este error."
+/>
+
+## 4. Reto práctico
+
+1. Crea una función `has_conflict(copies: u64) -> bool` que devuelva `true` solo cuando `extra_definitions(copies) > 0`.
+2. Escribe pruebas para `0`, `1` y `2` copias y ejecútalas con `blood test --engine vm`.

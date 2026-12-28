@@ -1,0 +1,52 @@
+---
+title: "Herramienta de terminal (CLI)"
+num: 7
+summary: "Conecta std.os.args() y std.sys.Stdio.write_out para imprimir un informe estable en solo lectura."
+duration: "16 min"
+status: "laboratorio"
+statusLabel: "Laboratorio v0.0.25"
+bloodVersion: "0.0.25"
+verifiedNote: "Guía de laboratorio · blood check: ok · blood run requiere Clang 16+"
+---
+
+Ya tenemos las piezas puras (`registro`, `agrupar`, `informe`) y la lectura tipada (`leer`). Solo falta conectar la entrada y salida en `pub fn main()`.
+
+## 1. El punto de entrada en Blood `0.0.25`
+
+```blood
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let ruta = if args.len() > 0 { args[0] } else { "inventario.csv" }
+        std.sys.Stdio.write_out(informe(leer(ruta)?))?
+    }
+}
+```
+
+### Detalle importante de `std.os.args()`
+
+> En **Blood `0.0.25`**, `std.os.args()[0]` es **el primer argumento del usuario**, ¡NO el nombre del binario como en C o Rust (`env::args().nth(1)`)!
+
+Además, `provide { std.sys.Host }` suministra el conjunto real de servicios de sistema (`Fs`, `Stdio`, `Env`).
+
+## 2. Ejecución esperada con `/inventario.csv`
+
+Cuando instales Clang (`sudo apt install clang lld`):
+
+```bash
+cd radar
+blood run inventario.csv
+```
+
+Salida estable esperada (verificada en el equivalente Rust):
+
+```text
+deploy: 1
+review: 2
+```
+
+## 3. Reglas de un buen CLI para agentes IA
+
+1. **Solo lectura por defecto:** imprime el diagnóstico; jamás modifiques `~/.config` ni borres skills sin bandera explícita.
+2. **Salida determinista:** `ids.sort()` garantiza que dos ejecuciones siempre produzcan exactamente el mismo texto.
+3. **Errores claros:** si falta el archivo, propaga `std.sys.IoError` en lugar de imprimir un informe vacío falso.

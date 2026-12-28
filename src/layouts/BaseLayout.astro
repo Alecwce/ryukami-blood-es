@@ -1,0 +1,132 @@
+---
+import '@fontsource/silkscreen/400.css';
+import '@fontsource/silkscreen/700.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import PixelDragonLlama from '../components/PixelDragonLlama.astro';
+import SearchModal from '../components/SearchModal.svelte';
+import ThemeToggle from '../components/ThemeToggle.svelte';
+import { COURSE_META } from '../lib/courseData';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('blood-es-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        } else {
+          document.querySelector('meta[name="color-scheme"]').content = 'dark';
+        }
+      } catch (_) {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body class="flex min-h-[100dvh] flex-col">
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:border-2 focus:border-[var(--inti)] focus:bg-[var(--bg)] focus:px-3 focus:py-2 focus:font-pixel focus:text-xs focus:text-[var(--inti)]"
+    >
+      Saltar al contenido
+    </a>
+
+    <header class="sticky top-0 z-40 border-b-2 border-[var(--line-strong)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] backdrop-blur-md">
+      <div class="scroll-progress h-[3px] w-full bg-[var(--blood-fill)]" aria-hidden="true"></div>
+      <div class="wrap flex h-16 items-center justify-between gap-3">
+        <a href="/" class="flex items-center gap-2.5 min-w-0 group">
+          <span class="block h-9 w-9 shrink-0">
+            <PixelDragonLlama mark={true} />
+          </span>
+          <span class="min-w-0 leading-tight">
+            <span class="block font-pixel text-xs sm:text-sm text-[var(--ink)] truncate group-hover:text-[var(--inti)]">
+              Blood ES
+            </span>
+            <span class="hidden sm:block font-mono text-[10px] text-[var(--sub)] truncate">
+              Ryukami Academy · v{COURSE_META.bloodVersion}
+            </span>
+          </span>
+        </a>
+
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-6 font-mono text-xs font-semibold">
+          <a
+            href="/#clases"
+            class={`transition-colors hover:text-[var(--inti)] ${currentPath.startsWith('/clases') ? 'text-[var(--inti)]' : 'text-[var(--sub)]'}`}
+          >
+            8 Clases
+          </a>
+          <a
+            href="/#comparador"
+            class="text-[var(--sub)] transition-colors hover:text-[var(--inti)]"
+          >
+            Blood vs Rust
+          </a>
+          <a
+            href="/referencia/"
+            class={`transition-colors hover:text-[var(--inti)] ${currentPath.startsWith('/referencia') ? 'text-[var(--inti)]' : 'text-[var(--sub)]'}`}
+          >
+            Referencia
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <SearchModal client:load />
+          <ThemeToggle client:load />
+        </div>
+      </div>
+    </header>
+
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="mt-20 border-t-2 border-[var(--line-strong)] bg-[var(--surface)] py-10">
+      <div class="wrap flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-1.5">
+          <p class="font-pixel text-xs text-[var(--inti)]">
+            {COURSE_META.brand}
+          </p>
+          <p class="text-sm text-[var(--sub)]">
+            Creado por <strong class="text-[var(--ink)]">{COURSE_META.author}</strong> · {COURSE_META.location}.
+            Probado con Blood <code class="font-mono text-[var(--laguna)]">v{COURSE_META.bloodVersion}</code> (pre-alfa) y Rust <code class="font-mono text-[var(--laguna)]">v{COURSE_META.rustVersion}</code>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 font-mono text-xs">
+          <a href={COURSE_META.siteUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--laguna)] hover:underline">
+            ryukamilabs.com
+          </a>
+          <a href={COURSE_META.bloodRepo} target="_blank" rel="noopener noreferrer" class="text-[var(--sub)] hover:text-[var(--ink)] hover:underline">
+            anomalyco/blood
+          </a>
+          <a href={COURSE_META.bloodDocs} target="_blank" rel="noopener noreferrer" class="text-[var(--sub)] hover:text-[var(--ink)] hover:underline">
+            blood-lang.org
+          </a>
+          <a href="/referencia/" class="text-[var(--inti)] hover:underline">
+            Cheat-sheet
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

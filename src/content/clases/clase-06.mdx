@@ -1,0 +1,51 @@
+---
+title: "Dependencias y pruebas en memoria"
+num: 6
+summary: "Reemplaza el acceso a disco real por std.sys.MemFs durante las pruebas usando provide { ... }."
+duration: "15 min"
+status: "vm-parcial"
+statusLabel: "Check OK · Nativo"
+bloodVersion: "0.0.25"
+verifiedNote: "blood check: ok · VM reporta honestamente: host effects require native execution"
+---
+
+Una de las ideas más potentes de **Blood** es que el mismo código que usa `std.sys.Fs` en producción se prueba con un sistema de archivos en memoria (`std.sys.MemFs`) **sin crear interfaces artificiales ni inyectar mocks manuales**.
+
+## 1. Sustituyendo el disco con `provide`
+
+Mira la prueba real de [`/radar/main.blood`](/radar/main.blood):
+
+```blood
+test "disco en memoria" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("demo.csv", "id,origen\na,x\na,y\n")?
+        assert informe(leer("demo.csv")?) == "a: 1\n"
+    }
+}
+```
+
+- Dentro del bloque `provide { std.sys.MemFs } { ... }`, las llamadas a `std.sys.Fs` y `std.sys.write_text` se redirigen a memoria.
+- No queda basura temporal en tu disco real.
+- Tampoco hay peligro de sobrescribir archivos del usuario si un test tiene un bug.
+
+## 2. Hallazgo real en Blood `0.0.25` (sin Clang)
+
+Al ejecutar `blood test --engine vm` sobre [`/radar/main.blood`](/radar/main.blood), el compilador respondió exactamente esto:
+
+```text
+$ blood test --engine vm
+query-v2 test scope=workspace
+radar.disco en memoria (depth 0, Direct) unprepared
+refused radar.disco en memoria: host effects require native execution
+listed=0 picked=3 executed=2 passed=2 failed=0 skipped=0 refused=1
+```
+
+> **Lección de ingeniería real:** el compilador distingue honestamente entre pruebas puras (que corren en la VM) y pruebas con efectos de host (`MemFs`), pidiéndote Clang 16+ para correr esa prueba en modo nativo. **No inventes resultados:** documéntalo como `refused` hasta tener Clang.
+
+## 3. Comparación con Rust
+
+En Rust sueles resolver esto de dos maneras:
+1. Definir un `trait FileSystem` e inyectarlo en todas las funciones.
+2. Usar un directorio temporal real en pruebas (`TempDir`).
+
+Blood incorpora la inversión de dependencias en el propio sistema de tipos mediante efectos.

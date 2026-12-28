@@ -1,0 +1,105 @@
+---
+import { ArrowUpRight } from '@lucide/svelte';
+import TocapuDivider from '../components/TocapuDivider.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { COURSE_META, LANG_COMPARISON, WRITE_THIS_ROWS } from '../lib/courseData';
+---
+
+<BaseLayout
+  title={`Referencia Blood v${COURSE_META.bloodVersion} · Blood desde Cero ES`}
+  description="Cheat-sheet verificado de Blood v0.0.25, comparativa Rust vs Blood vs Zig vs TypeScript y enlaces oficiales."
+>
+  <article class="wrap py-12 sm:py-16 space-y-14" data-pagefind-body>
+    <header class="space-y-4 max-w-3xl">
+      <div class="flex flex-wrap gap-2">
+        <span class="badge-pixel badge-inti">CHEAT-SHEET</span>
+        <span class="badge-pixel badge-blood">BLOOD v{COURSE_META.bloodVersion}</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl text-[var(--ink)]">REFERENCIA RÁPIDA DE BLOOD</h1>
+      <p class="text-base text-[var(--sub)]">
+        Extraída directamente de la skill oficial distribuida junto con <code class="font-mono text-[var(--laguna)]">blood {COURSE_META.bloodVersion}</code> ({COURSE_META.bloodVintage}) y verificada en Linux x86_64 por <strong class="text-[var(--ink)]">{COURSE_META.author}</strong>.
+      </p>
+    </header>
+
+    <section class="space-y-5">
+      <h2 class="text-lg sm:text-xl text-[var(--ink)]">ESCRIBE ESTO / NO ESCRIBAS ESTO</h2>
+      <div class="overflow-x-auto border-2 border-[var(--line-strong)] bg-[var(--surface)]">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="border-b-2 border-[var(--line-strong)] bg-[var(--elevated)] text-left">
+              <th class="p-3.5 font-pixel text-xs text-[var(--ok)]">Sí en Blood v{COURSE_META.bloodVersion}</th>
+              <th class="p-3.5 font-pixel text-xs text-[var(--blood)]">Evitar</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--line)]">
+            {WRITE_THIS_ROWS.map(([good, bad]) => (
+              <tr>
+                <td class="p-3.5 font-mono text-xs sm:text-sm text-[var(--ink)]">{good}</td>
+                <td class="p-3.5 font-mono text-xs sm:text-sm text-[var(--sub)]">{bad}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <TocapuDivider tone="laguna" />
+
+    <section class="space-y-5">
+      <h2 class="text-lg sm:text-xl text-[var(--ink)]">COMPARATIVA 2027</h2>
+      <div class="overflow-x-auto border-2 border-[var(--line-strong)] bg-[var(--surface)]">
+        <table class="w-full border-collapse text-sm">
+          <thead>
+            <tr class="border-b-2 border-[var(--line-strong)] bg-[var(--elevated)] text-left">
+              <th class="p-3.5 font-pixel text-xs text-[var(--sub)]">Criterio</th>
+              <th class="p-3.5 font-pixel text-xs text-[var(--ink)]">Rust</th>
+              <th class="p-3.5 font-pixel text-xs text-[var(--blood)]">Blood</th>
+              <th class="p-3.5 font-pixel text-xs text-[var(--inti)]">Zig</th>
+              <th class="p-3.5 font-pixel text-xs text-[var(--laguna)]">TypeScript</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--line)]">
+            {LANG_COMPARISON.map(([label, rust, blood, zig, ts]) => (
+              <tr>
+                <td class="p-3.5 font-semibold text-[var(--ink)]">{label}</td>
+                <td class="p-3.5 text-[var(--sub)]">{rust}</td>
+                <td class="p-3.5 text-[var(--ink)]">{blood}</td>
+                <td class="p-3.5 text-[var(--sub)]">{zig}</td>
+                <td class="p-3.5 text-[var(--sub)]">{ts}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <TocapuDivider tone="blood" />
+
+    <section class="space-y-5">
+      <h2 class="text-lg sm:text-xl text-[var(--ink)]">FUENTES Y RECURSOS OFICIALES</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {[
+          ['Repositorio oficial Blood', 'anomalyco/blood · código, ejemplos y skill AGENTS.md', COURSE_META.bloodRepo],
+          ['Historial de releases', 'Cambios entre versiones pre-alfa', COURSE_META.bloodReleases],
+          ['Documentación oficial', 'blood-lang.org · instalación y guía', COURSE_META.bloodDocs],
+          ['OpenCode Skills', 'Reglas oficiales de descubrimiento y prioridad', COURSE_META.opencodeSkillsDocs],
+          ['Pruebas en Rust', 'Capítulo oficial del Rust Book', COURSE_META.rustBookTests],
+          ['Curso general en español', 'Leketembé (17 lecciones sobre v0.0.22)', COURSE_META.leketembeCourse],
+        ].map(([title, desc, href]) => (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group flex items-start justify-between gap-4 border-2 border-[var(--line-strong)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--inti)]"
+          >
+            <div>
+              <h3 class="text-sm font-bold text-[var(--ink)] group-hover:text-[var(--inti)]">{title}</h3>
+              <p class="mt-1 text-xs text-[var(--sub)]">{desc}</p>
+            </div>
+            <ArrowUpRight size={16} class="shrink-0 text-[var(--laguna)]" />
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</BaseLayout>

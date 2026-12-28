@@ -1,0 +1,431 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark light;
+
+  --bg: light-dark(#f6f1e4, #09080f);
+  --surface: light-dark(#fffdf7, #13111e);
+  --elevated: light-dark(#ece4d0, #1b1829);
+  --ink: light-dark(#14121f, #f5f1e6);
+  --sub: light-dark(#4a4458, #c5beb0);
+  --muted: light-dark(#615a70, #9d9689);
+  --line: light-dark(rgba(20, 18, 31, 0.16), rgba(245, 241, 230, 0.14));
+  --line-strong: light-dark(rgba(20, 18, 31, 0.34), rgba(245, 241, 230, 0.3));
+
+  --blood: light-dark(#b91c2b, #ff5263);
+  --blood-fill: light-dark(#b91c2b, #d92638);
+  --on-blood: #ffffff;
+  --inti: light-dark(#8a5a00, #f4c430);
+  --inti-fill: #f4c430;
+  --on-inti: #14121f;
+  --laguna: light-dark(#0369a1, #22d3ee);
+  --ok: light-dark(#047857, #34d399);
+
+  --shadow-pixel: light-dark(0 12px 30px rgba(20, 18, 31, 0.1), 0 18px 46px rgba(0, 0, 0, 0.45));
+
+  --font-pixel: "Silkscreen", ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-pixel);
+    line-height: 1.18;
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  h3,
+  h4 {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-pixel {
+    font-family: var(--font-pixel);
+  }
+
+  ::selection {
+    background-color: var(--inti-fill);
+    color: var(--on-inti);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--laguna);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+}
+
+.wrap {
+  width: min(100% - 32px, 1140px);
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .wrap {
+    width: min(100% - 64px, 1140px);
+  }
+}
+
+/* Pixel-stepped architectural panel (crisp 0px corners + notched corners) */
+.pixel-panel {
+  background-color: var(--surface);
+  border: 2px solid var(--line-strong);
+  box-shadow: var(--shadow-pixel);
+}
+
+.pixel-frame {
+  background-color: var(--surface);
+  border: 2px solid var(--line-strong);
+  clip-path: polygon(
+    0 8px,
+    8px 8px,
+    8px 0,
+    calc(100% - 8px) 0,
+    calc(100% - 8px) 8px,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    8px calc(100% - 8px),
+    0 calc(100% - 8px)
+  );
+}
+
+.btn-blood {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--blood-fill);
+  color: var(--on-blood);
+  border: 2px solid var(--blood-fill);
+  padding: 0.7rem 1.2rem;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
+}
+
+.btn-blood:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--line-strong);
+  padding: 0.7rem 1.1rem;
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.btn-ghost:hover {
+  border-color: var(--inti);
+  background-color: var(--elevated);
+}
+
+.badge-pixel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--line-strong);
+  background-color: var(--elevated);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.badge-ok {
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  background-color: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+
+.badge-inti {
+  border-color: color-mix(in srgb, var(--inti) 60%, transparent);
+  background-color: color-mix(in srgb, var(--inti) 14%, transparent);
+  color: var(--inti);
+}
+
+.badge-blood {
+  border-color: color-mix(in srgb, var(--blood) 60%, transparent);
+  background-color: color-mix(in srgb, var(--blood) 14%, transparent);
+  color: var(--blood);
+}
+
+.badge-laguna {
+  border-color: color-mix(in srgb, var(--laguna) 55%, transparent);
+  background-color: color-mix(in srgb, var(--laguna) 13%, transparent);
+  color: var(--laguna);
+}
+
+/* Native <dialog> top-layer animation */
+dialog.search-dialog {
+  margin: 8vh auto auto;
+  width: min(94vw, 660px);
+  max-height: 82dvh;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--inti);
+  padding: 0;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.58);
+}
+
+dialog.search-dialog::backdrop {
+  background-color: rgba(5, 4, 12, 0.76);
+  backdrop-filter: blur(6px);
+}
+
+/* Lesson prose styling */
+.lesson-prose {
+  font-size: 1.03rem;
+  line-height: 1.7;
+  color: var(--ink);
+  max-width: 72ch;
+}
+
+.lesson-prose > * + * {
+  margin-top: 1.15rem;
+}
+
+.lesson-prose h2 {
+  font-family: var(--font-pixel);
+  font-size: clamp(1rem, 2.2vw, 1.32rem);
+  color: var(--ink);
+  margin-top: 2.3rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+}
+
+.lesson-prose h3 {
+  font-size: 1.12rem;
+  color: var(--inti);
+  margin-top: 1.6rem;
+}
+
+.lesson-prose p,
+.lesson-prose li {
+  color: var(--sub);
+}
+
+.lesson-prose strong {
+  color: var(--ink);
+}
+
+.lesson-prose a {
+  color: var(--laguna);
+  text-decoration: underline;
+}
+
+.lesson-prose ul,
+.lesson-prose ol {
+  padding-left: 1.4rem;
+}
+
+.lesson-prose ul {
+  list-style: square;
+}
+
+.lesson-prose ol {
+  list-style: decimal;
+}
+
+.lesson-prose code:not(pre code) {
+  background-color: var(--elevated);
+  color: var(--laguna);
+  padding: 0.12em 0.4em;
+  border: 1px solid var(--line);
+  font-size: 0.88em;
+}
+
+.lesson-prose pre.astro-code,
+.lesson-prose pre {
+  background-color: #0b0a14;
+  color: #f5f1e6;
+  border: 2px solid var(--line-strong);
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.lesson-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  border: 2px solid var(--line-strong);
+  display: block;
+  overflow-x: auto;
+}
+
+.lesson-prose th,
+.lesson-prose td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lesson-prose th {
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  background-color: var(--elevated);
+  color: var(--ink);
+}
+
+.lesson-prose blockquote {
+  border-left: 4px solid var(--inti);
+  background-color: var(--surface);
+  padding: 0.9rem 1.15rem;
+  color: var(--ink);
+}
+
+.lesson-prose blockquote p {
+  color: var(--ink);
+}
+
+/* Reduced motion & scroll-driven motion */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.search-dialog,
+  dialog.search-dialog::backdrop {
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease,
+      display 0.2s,
+      overlay 0.2s;
+    transition-behavior: allow-discrete;
+    opacity: 0;
+  }
+
+  dialog.search-dialog {
+    transform: translateY(-10px) scale(0.985);
+  }
+
+  dialog.search-dialog[open],
+  dialog.search-dialog[open]::backdrop {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    dialog.search-dialog[open],
+    dialog.search-dialog[open]::backdrop {
+      opacity: 0;
+    }
+    dialog.search-dialog[open] {
+      transform: translateY(-10px) scale(0.985);
+    }
+  }
+
+  @supports (animation-timeline: scroll(root)) {
+    .scroll-progress {
+      transform-origin: left;
+      animation: loom-progress linear;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes loom-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .parallax-peaks {
+      animation: peaks-shift linear;
+      animation-timeline: scroll(root);
+    }
+
+    @keyframes peaks-shift {
+      from {
+        transform: translateY(0px);
+      }
+      to {
+        transform: translateY(28px);
+      }
+    }
+  }
+
+  .pixel-float {
+    animation: llama-bob 4s steps(4, end) infinite;
+  }
+
+  @keyframes llama-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+}
+
+.pagefind-ui-result + .pagefind-ui-result {
+  border-top: 1px solid var(--line);
+}

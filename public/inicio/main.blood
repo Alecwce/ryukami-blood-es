@@ -1,0 +1,45 @@
+namespace radar
+
+pub fn greet() -> str {
+    "hello from radar\n"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(greet())?
+}
+
+test "greets" {
+    assert greet() == "hello from radar\n"
+}
+
+fn extra_definitions(copies: u64) -> u64 {
+    if copies > 1 { copies - 1 } else { 0 }
+}
+
+fn mayor(a: str, b: str) -> view str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+test "empty inventory" {
+    assert extra_definitions(0) == 0
+}
+
+test "one definition" {
+    assert extra_definitions(1) == 0
+}
+
+test "two sources" {
+    assert extra_definitions(2) == 1
+}
+
+test "three sources" {
+    assert extra_definitions(3) == 2
+}
+
+test "five sources" {
+    assert extra_definitions(5) == 4
+}
+
+test "mayor view str" {
+    assert mayor("rust", "blood") == "blood"
+}

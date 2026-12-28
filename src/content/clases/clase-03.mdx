@@ -1,0 +1,74 @@
+---
+title: "Texto y registros"
+num: 3
+summary: "Convierte una línea CSV en un registro (id, origen) y rechaza filas vacías o malformadas con Option."
+duration: "14 min"
+status: "verificada"
+statusLabel: "Verificada en VM"
+bloodVersion: "0.0.25"
+verifiedNote: "blood test --engine vm: test \"sin id\" passed"
+---
+
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
+Ahora pasamos de números a texto real. Nuestro dataset [`/inventario.csv`](/inventario.csv) tiene dos columnas limpias (`id,origen`):
+
+```csv
+id,origen
+review,global
+deploy,proyecto
+review,proyecto
+format,global
+deploy,equipo
+review,equipo
+```
+
+## 1. Parsear una fila de forma segura
+
+En lugar de devolver una cadena vacía cuando algo falla, **Blood `0.0.25`** usa variantes con punto (`.Some(...)` y `.None`) para hacer imposible olvidar el caso inválido.
+
+```blood
+fn registro(linea: str) -> Option<(str, str)> {
+    let campos = linea.split(",")
+    if campos.len() != 2 { return .None }
+    let id = campos[0].trim()
+    let origen = campos[1].trim()
+    if id.len() == 0 || origen.len() == 0 { return .None }
+    .Some((id, origen))
+}
+```
+
+### Fíjate en la sintaxis `v0.0.25`
+
+- `.split(",")` devuelve un `Vec<str>`.
+- `campos.len()` y `id.len()` usan **paréntesis**.
+- `.trim()` limpia espacios alrededor de cada campo.
+- El retorno usa `.None` o `.Some((id, origen))` — nunca `Option.Some { value: ... }`.
+
+## 2. Probando el caso inválido (`test "sin id"`)
+
+```blood
+test "sin id" {
+    assert registro(" ,equipo") is .None
+}
+```
+
+El operador `is` permite verificar la variante directamente sin escribir un `match` de dos ramas.
+
+> **Resultado real:** esta prueba forma parte de [`/radar/main.blood`](/radar/main.blood) y **pasa en `blood test --engine vm`**.
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Qué devuelve `registro("review,global,extra")` con el código anterior?'}
+  options={[
+    ".Some((\"review\", \"global\"))",
+    ".None, porque `campos.len()` es 3 y no 2.",
+    "Un panic en tiempo de ejecución."
+  ]}
+  correctIndex={1}
+  explanation="Validamos `campos.len() != 2` antes de indexar `campos[0]` o `campos[1]`, evitando silenciosamente perder columnas extra o sufrir un trap."
+/>
+
+## 3. Reto
+
+Agrega una prueba `test "sin origen"` para `"review,   "` y otra `test "linea vacia"` para `""`. ¿Qué ocurre si `linea` tiene espacios alrededor de `review` (`"  review , global "`)?

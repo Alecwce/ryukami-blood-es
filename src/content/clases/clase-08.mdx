@@ -1,0 +1,68 @@
+---
+title: "Comparación reproducible para Chopux"
+num: 8
+summary: "Contrasta el CLI completo en Blood 0.0.25 vs. Rust 1.100.1 y decide qué llevar a producción."
+duration: "18 min"
+status: "laboratorio"
+statusLabel: "Laboratorio v0.0.25"
+bloodVersion: "0.0.25"
+verifiedNote: "Equivalente Rust ejecutado real: deploy: 1 / review: 2"
+---
+
+Cerramos la temporada piloto comparando el **analizador completo** en ambos lenguajes sobre exactamente el mismo [`/inventario.csv`](/inventario.csv).
+
+## 1. Implementación equivalente en Rust (`public/radar/radar.rs`)
+
+```rust
+use std::{collections::BTreeMap, env, fs, io};
+
+fn informe(texto: &str) -> String {
+    let mut grupos = BTreeMap::new();
+    for linea in texto.lines().skip(1) {
+        let mut campos = linea.split(',').map(str::trim);
+        if let (Some(id), Some(origen), None) = (campos.next(), campos.next(), campos.next()) {
+            if !id.is_empty() && !origen.is_empty() {
+                *grupos.entry(id).or_insert(0_u64) += 1;
+            }
+        }
+    }
+    let mut salida = String::new();
+    for (id, copias) in grupos {
+        if copias > 1 {
+            salida.push_str(&format!("{id}: {}\n", copias.saturating_sub(1)));
+        }
+    }
+    salida
+}
+
+fn main() -> io::Result<()> {
+    let ruta = env::args().nth(1).unwrap_or_else(|| "inventario.csv".into());
+    print!("{}", informe(&fs::read_to_string(ruta)?));
+    Ok(())
+}
+```
+
+### Salida real verificada en Rust `1.100.1`
+
+```text
+$ rustc public/radar/radar.rs -o cli && ./cli public/inventario.csv
+deploy: 1
+review: 2
+```
+
+## 2. Blood vs. Rust para Chopux (decisión honesta 2027)
+
+| Eje | Blood `0.0.25` | Rust `1.100.1` |
+| :--- | :--- | :--- |
+| **Ergonomía de pruebas** | Excelente (`test` integrado + `MemFs`) | Muy buena (`#[test]`, traits/TempDir) |
+| **Declaración de efectos** | Nativa en firmas (`needs` / `fails`) | Manual por firmas/traits |
+| **Lifetimes / vistas** | Inferidas (`view str`) | Explícitas (`<'a>`) |
+| **Estabilidad para producción** | **Pre-alfa (cambios rompientes)** | **Maduro y estable** |
+| **Uso recomendado hoy** | Laboratorio, cursos y prototipos | **Core de Chopux y WebOS** |
+
+## 3. ¿Qué sigue para integrar esto en Chopux?
+
+1. **Prioridad real:** simula las reglas de descubrimiento de **OpenCode**, **Claude Code** y **Antigravity** por separado (sin asumir que un CSV basta). Si no verificaste una prioridad, márcala **«prioridad sin verificar»**.
+2. **Mantén el núcleo en Rust:** implementa el doctor de conflictos de `SKILL.md` en Rust dentro de Chopux (`read-only` + tests).
+3. **Conserva Blood en laboratorio:** cada vez que salga una versión nueva (`blood update`), vuelve a correr `blood test --engine vm` y documenta qué cambió antes de publicar otra clase.
+4. **Plantilla para tu siguiente entrega:** *Pregunta → Entorno (`versión/SO/arch`) → Prueba mínima → Error real o predicción → Reto → Cambios si actualiza Blood.*

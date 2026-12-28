@@ -1,0 +1,95 @@
+---
+// Multi-layer crisp pixel-art Cordillera de los Andes + Sol Inti + Inca terraces
+---
+
+<div class="andes-scene" aria-hidden="true">
+  <svg
+    class="andes-svg"
+    viewBox="0 0 1280 280"
+    preserveAspectRatio="xMidYMax slice"
+    shape-rendering="crispEdges"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <!-- Stars (subtle pixel points, kept below hero copy/card band) -->
+    <g class="stars">
+      <rect x="44" y="128" width="4" height="4" fill="#F5F1E6" opacity="0.55" />
+      <rect x="260" y="112" width="4" height="4" fill="#22D3EE" opacity="0.45" />
+      <rect x="520" y="96" width="4" height="4" fill="#F4C430" opacity="0.6" />
+      <rect x="740" y="88" width="4" height="4" fill="#F5F1E6" opacity="0.5" />
+      <rect x="1156" y="110" width="4" height="4" fill="#FF5263" opacity="0.45" />
+      <rect x="1220" y="86" width="4" height="4" fill="#F4C430" opacity="0.6" />
+    </g>
+
+    <!-- Sol Inti pixel emblem -->
+    <g transform="translate(1080, 62)" class="inti-sun">
+      <rect x="24" y="0" width="8" height="8" fill="#F4C430" opacity="0.55" />
+      <rect x="24" y="48" width="8" height="8" fill="#F4C430" opacity="0.55" />
+      <rect x="0" y="24" width="8" height="8" fill="#F4C430" opacity="0.55" />
+      <rect x="48" y="24" width="8" height="8" fill="#F4C430" opacity="0.55" />
+      <rect x="12" y="12" width="32" height="32" fill="#D92638" opacity="0.9" />
+      <rect x="16" y="16" width="24" height="24" fill="#F4C430" />
+      <rect x="22" y="22" width="12" height="12" fill="#FFF3B0" />
+    </g>
+
+    <!-- Distant Andean peaks (parallax layer) -->
+    <g class="parallax-peaks peak-far">
+      <polygon points="0,280 0,180 60,180 60,160 100,160 100,136 140,136 140,116 180,116 180,136 220,136 220,160 280,160 280,140 320,140 320,112 360,112 360,84 400,84 400,104 440,104 440,132 480,132 480,164 560,164 560,144 620,144 620,120 660,120 660,96 700,96 700,120 760,120 760,152 820,152 820,124 880,124 880,92 920,92 920,124 980,124 980,156 1060,156 1060,128 1100,128 1100,100 1160,100 1160,128 1220,128 1220,160 1280,160 1280,280" fill="#1E1A30" />
+      <!-- Snow caps -->
+      <rect x="140" y="116" width="40" height="12" fill="#E8E3D5" opacity="0.55" />
+      <rect x="360" y="84" width="40" height="16" fill="#E8E3D5" opacity="0.65" />
+      <rect x="660" y="96" width="40" height="14" fill="#E8E3D5" opacity="0.6" />
+      <rect x="880" y="92" width="40" height="14" fill="#F4C430" opacity="0.35" />
+      <rect x="1100" y="100" width="60" height="14" fill="#E8E3D5" opacity="0.55" />
+    </g>
+
+    <!-- Midground mountains -->
+    <g class="peak-mid">
+      <polygon points="0,280 0,212 96,212 96,192 160,192 160,172 240,172 240,196 340,196 340,220 460,220 460,188 540,188 540,168 600,168 600,192 700,192 700,216 800,216 800,184 860,184 860,164 940,164 940,188 1040,188 1040,216 1160,216 1160,188 1280,188 1280,280" fill="#151223" />
+    </g>
+
+    <!-- Stepped Inca terraces (andenes) -->
+    <g class="andenes">
+      <rect x="0" y="234" width="1280" height="46" fill="#0F0D1A" />
+      <rect x="0" y="234" width="1280" height="4" fill="#D92638" opacity="0.55" />
+      <rect x="0" y="250" width="1280" height="30" fill="#09080F" />
+      <rect x="0" y="250" width="1280" height="4" fill="#F4C430" opacity="0.3" />
+      <!-- Woven pixel stripe accents -->
+      {Array.from({ length: 16 }, (_, i) => (
+        <rect x={i * 80 + 20} y="264" width="16" height="4" fill={i % 2 === 0 ? '#22D3EE' : '#FF5263'} opacity="0.45" />
+      ))}
+    </g>
+  </svg>
+</div>
+
+<style>
+  .andes-scene {
+    position: absolute;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: clamp(180px, 28vw, 270px);
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .andes-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  :global(:root:has(> head > meta[name='color-scheme'][content='light'])) .stars {
+    opacity: 0;
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='light'])) .peak-far polygon {
+    fill: #d7ccb2;
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='light'])) .peak-mid polygon {
+    fill: #c6b898;
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='light'])) .andenes rect:first-child {
+    fill: #dfd5be;
+  }
+  :global(:root:has(> head > meta[name='color-scheme'][content='light'])) .andenes rect:nth-child(3) {
+    fill: #f6f1e4;
+  }
+</style>
