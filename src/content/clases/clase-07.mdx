@@ -3,10 +3,10 @@ title: "Herramienta de terminal (CLI)"
 num: 7
 summary: "Conecta std.os.args() y std.sys.Stdio.write_out para imprimir un informe estable en solo lectura."
 duration: "16 min"
-status: "laboratorio"
-statusLabel: "Laboratorio v0.0.25"
+status: "verificada"
+statusLabel: "Verificada en Nativo"
 bloodVersion: "0.0.25"
-verifiedNote: "Guía de laboratorio · blood check: ok · blood run requiere Clang 16+"
+verifiedNote: "blood run -- inventario.csv: deploy: 1 / review: 2 (clang 18.1.3)"
 ---
 
 import PredictionChallenge from '../../components/PredictionChallenge.svelte';
@@ -31,16 +31,14 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
 
 Además, `provide { std.sys.Host }` suministra el conjunto real de servicios de sistema (`Fs`, `Stdio`, `Env`).
 
-## 2. Ejecución esperada con `/inventario.csv`
-
-Cuando instales Clang (`sudo apt install clang lld`):
+## 2. Ejecución real verificada con `/inventario.csv`
 
 ```bash
 cd radar
-blood run inventario.csv
+blood run -- inventario.csv
 ```
 
-Salida estable esperada (verificada en el equivalente Rust):
+Salida real en Linux x86_64 (`blood 0.0.25` + `clang 18.1.3` + `lld 18.1.3`):
 
 ```text
 deploy: 1

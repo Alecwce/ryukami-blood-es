@@ -1,0 +1,147 @@
+namespace laboratorio
+
+// Módulo 09: Structs, enums y pattern matching
+enum Severidad {
+    Ok,
+    Duplicada,
+    Critica,
+}
+
+struct Skill {
+    id: str,
+    copias: u64,
+}
+
+fn clasificar(copias: u64) -> Severidad {
+    if copies_extra(copias) == 0 {
+        .Ok
+    } else if copies_extra(copias) == 1 {
+        .Duplicada
+    } else {
+        .Critica
+    }
+}
+
+fn etiqueta_severidad(s: Severidad) -> str {
+    match s {
+        .Ok => "ok",
+        .Duplicada => "revisar",
+        .Critica => "critico",
+    }
+}
+
+// Módulo 10: Propiedad, vistas (view) y cero copias ocultas
+fn copies_extra(copies: u64) -> u64 {
+    if copies > 1 { copies - 1 } else { 0 }
+}
+
+fn mas_largo(a: str, b: str) -> view str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+// Módulo 11: Errores con enum, fail, try/catch y ??
+enum CsvError {
+    Vacio,
+    SinComa,
+}
+
+fn validar_fila(linea: str) -> (str, str) fails { CsvError } {
+    let limpia = linea.trim()
+    if limpia.len() == 0 { fail .Vacio }
+    let partes = limpia.split(",")
+    if partes.len() != 2 { fail .SinComa }
+    (partes[0].trim(), partes[1].trim())
+}
+
+fn origen_o_defecto(linea: str) -> str {
+    let r: Option<str> = try {
+        let par = validar_fila(linea)?
+        .Some(par.1)
+    } catch {
+        CsvError.Vacio => .None,
+        CsvError.SinComa => .None,
+    }
+    r ?? "desconocido"
+}
+
+// Módulo 12: Bytes, UTF-8 seguro y std.json
+@derive(std.Json)
+struct ResumenJson {
+    total_ids: u64,
+    conflictos: u64,
+    motor: str,
+}
+
+fn serializar_resumen(total_ids: u64, conflictos: u64) -> str {
+    let r = ResumenJson { total_ids: total_ids, conflictos: conflictos, motor: "blood-0.0.25" }
+    std.json.encode(r)
+}
+
+// Módulo 14: Motor diagnóstico completo para agentes IA
+fn diagnosticar(texto: str) -> Vec<Skill> {
+    let conteo = Map.new<str, u64>()
+    let filas = texto.lines()
+    for i in 1..filas.len() {
+        let par: Option<(str, str)> = try {
+            let p = validar_fila(filas[i])?
+            .Some(p)
+        } catch {
+            CsvError.Vacio => .None,
+            CsvError.SinComa => .None,
+        }
+        let .Some(fila) = par else { continue }
+        if fila.0.len() == 0 || fila.1.len() == 0 { continue }
+        let prev = conteo.remove(fila.0).unwrap_or(0u64)
+        conteo.insert(fila.0, prev + 1u64)
+    }
+    let ids = Vec.new<str>()
+    for id in conteo.keys_view() { ids.push(id.clone()) }
+    ids.sort()
+    let salida = Vec.new<Skill>()
+    for id in ids {
+        if conteo.lookup(id) is .Some(n) {
+            salida.push(Skill { id: id.clone(), copias: n })
+        }
+    }
+    salida
+}
+
+fn contar_conflictos(items: Vec<Skill>) -> u64 {
+    let total: u64 = 0
+    for s in items {
+        if copies_extra(s.copias) > 0 { total = total + 1u64 }
+    }
+    total
+}
+
+pub fn main() {}
+
+test "mod09 severidad" {
+    assert etiqueta_severidad(clasificar(1u64)) == "ok"
+    assert etiqueta_severidad(clasificar(2u64)) == "revisar"
+    assert etiqueta_severidad(clasificar(3u64)) == "critico"
+}
+
+test "mod10 view str" {
+    assert mas_largo("rust", "blood") == "blood"
+    assert mas_largo("opencode", "codex") == "opencode"
+}
+
+test "mod11 try catch default" {
+    assert origen_o_defecto("review,global") == "global"
+    assert origen_o_defecto("   ") == "desconocido"
+    assert origen_o_defecto("fila-invalida") == "desconocido"
+}
+
+test "mod12 json encode" {
+    let out = serializar_resumen(3u64, 2u64)
+    assert out.contains("blood-0.0.25")
+    assert out.contains("3")
+}
+
+test "mod14 diagnostico" {
+    let csv = "id,origen\nreview,global\ndeploy,proyecto\nreview,proyecto\nformat,global\ndeploy,equipo\nreview,equipo\n"
+    let items = diagnosticar(csv)
+    assert items.len() == 3
+    assert contar_conflictos(items) == 2
+}

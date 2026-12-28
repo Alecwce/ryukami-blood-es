@@ -1,6 +1,7 @@
 export interface LessonMeta {
   slug: string;
   num: number;
+  season: 1 | 2;
   title: string;
   shortTitle: string;
   summary: string;
@@ -17,6 +18,8 @@ export const COURSE_META = {
   bloodVersion: '0.0.25',
   bloodVintage: '#e480e909',
   rustVersion: '1.100.1',
+  siteOrigin: 'https://blood.ryukamilabs.com',
+  repoUrl: 'https://github.com/Alecwce/ryukami-blood-es',
   siteUrl: 'https://ryukamilabs.com/',
   bloodRepo: 'https://github.com/anomalyco/blood',
   bloodDocs: 'https://blood-lang.org/',
@@ -30,6 +33,7 @@ export const LESSONS_META: LessonMeta[] = [
   {
     slug: 'clase-01',
     num: 1,
+    season: 1,
     title: '¿Cuántas instrucciones encontré dos veces?',
     shortTitle: 'Funciones y tests',
     summary: 'Escribe extra_definitions y mayor (view str) y comprueba 7 tests reales en la VM.',
@@ -40,6 +44,7 @@ export const LESSONS_META: LessonMeta[] = [
   {
     slug: 'clase-02',
     num: 2,
+    season: 1,
     title: 'La misma idea en Rust',
     shortTitle: 'Blood vs. Rust',
     summary: 'Compara saturating_sub en Rust 1.100.1 y descubre por qué agrupar antes de contar.',
@@ -50,6 +55,7 @@ export const LESSONS_META: LessonMeta[] = [
   {
     slug: 'clase-03',
     num: 3,
+    season: 1,
     title: 'Texto y registros',
     shortTitle: 'Parseo CSV',
     summary:
@@ -61,6 +67,7 @@ export const LESSONS_META: LessonMeta[] = [
   {
     slug: 'clase-04',
     num: 4,
+    season: 1,
     title: 'Colecciones y agrupación',
     shortTitle: 'Map y Vec',
     summary:
@@ -72,46 +79,128 @@ export const LESSONS_META: LessonMeta[] = [
   {
     slug: 'clase-05',
     num: 5,
+    season: 1,
     title: 'Archivos y errores explícitos',
     shortTitle: 'Fs y fails',
     summary:
       'Declara needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } tras el tipo de retorno.',
-    status: 'vm-parcial',
-    statusLabel: 'Check OK · Nativo',
+    status: 'verificada',
+    statusLabel: 'Verificada en Nativo',
     duration: '14 min',
   },
   {
     slug: 'clase-06',
     num: 6,
+    season: 1,
     title: 'Dependencias y pruebas en memoria',
     shortTitle: 'MemFs y efectos',
     summary:
-      'Sustituye disco real por std.sys.MemFs con provide { ... } y entiende por qué requiere Clang.',
-    status: 'vm-parcial',
-    statusLabel: 'Check OK · Nativo',
+      'Sustituye disco real por std.sys.MemFs con provide { ... } y comprueba 3/3 en nativo con Clang.',
+    status: 'verificada',
+    statusLabel: 'Verificada en Nativo',
     duration: '15 min',
   },
   {
     slug: 'clase-07',
     num: 7,
+    season: 1,
     title: 'Herramienta de terminal (CLI)',
     shortTitle: 'CLI solo lectura',
     summary:
       'Lee argumentos con std.os.args(), ordena IDs e imprime conflictos sin modificar archivos.',
-    status: 'laboratorio',
-    statusLabel: 'Laboratorio v0.0.25',
+    status: 'verificada',
+    statusLabel: 'Verificada en Nativo',
     duration: '16 min',
   },
   {
     slug: 'clase-08',
     num: 8,
+    season: 1,
     title: 'Comparación reproducible para Chopux',
     shortTitle: 'Blood vs. Rust CLI',
     summary:
-      'Ejecuta el mismo inventario en ambos lenguajes, mide diferencias y planifica la migración.',
-    status: 'laboratorio',
-    statusLabel: 'Laboratorio v0.0.25',
+      'Ejecuta el mismo inventario en Blood nativo y Rust 1.100.1 y decide qué llevar a producción.',
+    status: 'verificada',
+    statusLabel: 'Verificada en Nativo',
     duration: '18 min',
+  },
+  {
+    slug: 'clase-09',
+    num: 9,
+    season: 2,
+    title: 'Structs, enums y pattern matching',
+    shortTitle: 'Tipos de dominio',
+    summary: 'Modela cada skill con struct Skill y clasifica riesgo con enum Severidad y match.',
+    status: 'verificada',
+    statusLabel: 'Verificada en Nativo',
+    duration: '14 min',
+  },
+  {
+    slug: 'clase-10',
+    num: 10,
+    season: 2,
+    title: 'Propiedad, vistas (view) y cero copias',
+    shortTitle: 'view_escapes',
+    summary:
+      'Reproduce el error real view_escapes del borrow checker y usa view str frente a .clone().',
+    status: 'verificada',
+    statusLabel: 'Verificada en Nativo',
+    duration: '15 min',
+  },
+  {
+    slug: 'clase-11',
+    num: 11,
+    season: 2,
+    title: 'Errores con try, catch y operador ??',
+    shortTitle: 'CsvError y catch',
+    summary: 'Define CsvError, propaga con fail y captura errores calificados sin ocultar fallos.',
+    status: 'verificada',
+    statusLabel: 'Verificada en Nativo',
+    duration: '14 min',
+  },
+  {
+    slug: 'clase-12',
+    num: 12,
+    season: 2,
+    title: 'Bytes, UTF-8 seguro y std.json',
+    shortTitle: 'JSON y UTF-8',
+    summary: 'Valida fronteras UTF-8 y serializa informes estructurados con @derive(std.Json).',
+    status: 'verificada',
+    statusLabel: 'Verificada en Nativo',
+    duration: '15 min',
+  },
+  {
+    slug: 'clase-13',
+    num: 13,
+    season: 2,
+    title: 'WebAssembly (wasm32) en el navegador',
+    shortTitle: 'Playground WASM',
+    summary: 'Compila Blood 0.0.25 a un binario wasm32 de 75 KB sin imports y pruébalo en vivo.',
+    status: 'verificada',
+    statusLabel: 'WASM Real · 75 KB',
+    duration: '18 min',
+  },
+  {
+    slug: 'clase-14',
+    num: 14,
+    season: 2,
+    title: 'Motor completo para agentes IA',
+    shortTitle: 'Diagnóstico final',
+    summary: 'Une validación, Map, orden estable y conteo de conflictos para agentes modernos.',
+    status: 'verificada',
+    statusLabel: 'Verificada en Nativo',
+    duration: '17 min',
+  },
+  {
+    slug: 'clase-15',
+    num: 15,
+    season: 2,
+    title: 'Perfilado, lint y publicación',
+    shortTitle: 'Lint y release',
+    summary: 'Usa blood lint, profile, bench, gestión pre-alfa y checklist open source.',
+    status: 'verificada',
+    statusLabel: 'Guía operativa v0.0.25',
+    duration: '14 min',
   },
 ];
 
@@ -203,28 +292,10 @@ fn leer(ruta: &str) -> io::Result<String> {
 }
 // Para simular disco en tests en Rust necesitas
 // definir un trait propio o usar un directorio temporal.`,
-    note: 'En Blood los efectos (needs / fails) van DESPUÉS del tipo de retorno. MemFs reemplaza el disco en tests, aunque requiere motor nativo con Clang 16+.',
-    verified: 'blood check OK · nativo requiere Clang',
+    note: 'En Blood los efectos (needs / fails) van DESPUÉS del tipo de retorno. MemFs reemplaza el disco en pruebas nativas verificadas con Clang 18.',
+    verified: 'blood test nativo · 3/3 passed',
   },
 ];
-
-export const EXTENDED_MODULES = [
-  ['01', 'Qué es Blood y cómo instalarlo'],
-  ['02', 'Variables, funciones y tipos'],
-  ['03', 'Condicionales y bucles'],
-  ['04', 'Structs, enums y patrones'],
-  ['05', 'Propiedad y memoria (view)'],
-  ['06', 'Colecciones y procesamiento de texto'],
-  ['07', 'Manejo de errores (fails / catch)'],
-  ['08', 'Pruebas automatizadas'],
-  ['09', 'Archivos y directorios'],
-  ['10', 'Dependencias y servicios (efectos tipados)'],
-  ['11', 'Desarrollo de herramientas CLI'],
-  ['12', 'WebAssembly'],
-  ['13', 'Comparativas con Rust'],
-  ['14', 'Desarrollo de una herramienta para agentes'],
-  ['15', 'Publicación y documentación del proyecto'],
-] as const;
 
 export const LANG_COMPARISON = [
   ['Dificultad', 'Alta', 'Media-alta', 'Alta', 'Media'],
@@ -243,6 +314,8 @@ export const WRITE_THIS_ROWS = [
   ['fn f(x: T) -> U needs { S } fails { E }', 'needs/fails antes de -> U'],
   ['.Some(x), .None, .Ok(x), .Err(e)', 'Option.Some { value: x }'],
   ['if x is .Some(v)', 'match de 2 brazos hacia bool'],
+  ['catch { CsvError.Vacio => .None }', 'catch { .Vacio => .None }'],
+  ['let r: Option<str> = try { ... }', 'try { .Some(v) } sin tipo'],
   ['"hola $nombre (\x24{n + 1})"', 'Concatenación con + sobre str'],
   ['xs.filter { x => x.ok }', 'xs.filter(|x| x.ok)'],
   ['std.sys.Stdio.write_out(s)?', 'std.os.print sin FFI'],

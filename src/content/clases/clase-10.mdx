@@ -1,0 +1,76 @@
+---
+title: "Propiedad, vistas (view) y cero copias"
+num: 10
+summary: "Entiende el error real view_escapes del borrow checker y cuándo usar view str frente a .clone()."
+duration: "15 min"
+status: "verificada"
+statusLabel: "Verificada en Nativo"
+bloodVersion: "0.0.25"
+verifiedNote: "Error view_escapes reproducido real en Blood 0.0.25 + test mod10 passed"
+---
+
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
+En **Blood**, los parámetros se toman prestados por defecto (*borrow*). No necesitas anotar `<'a>` en funciones simples, pero el compilador **sigue impidiendo devolver vistas que vivan más que su dueño**.
+
+## 1. Vista sin copiar (`view str`)
+
+```blood
+fn mas_largo(a: str, b: str) -> view str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+test "mod10 view str" {
+    assert mas_largo("rust", "blood") == "blood"
+    assert mas_largo("opencode", "codex") == "opencode"
+}
+```
+
+## 2. Error real `view_escapes` en `public/laboratorio/main.blood`
+
+Cuando compilamos el Módulo 14 sin `.clone()`, **`blood 0.0.25`** rechazó el código con este diagnóstico exacto:
+
+```text
+[access] rejected view_escapes: borrowed view (borrowed at expr 69)
+103 | salida.push(Skill { id: id, copias: n })
+hint: `id` is a `for` element the loop borrows: keep an owned clone
+instead (`id.clone()`, or a clone of the part kept); `move id` moves only the borrow
+```
+
+Solución verificada en una línea:
+
+```blood
+salida.push(Skill { id: id.clone(), copias: n })
+```
+
+## 3. Reglas rápidas para evitar clones ocultos
+
+| En lugar de | Prefiere |
+| :--- | :--- |
+| `v.get(i)` (clona el valor) | `v.get_view(i)` o `v[i]` |
+| `map.keys()` (clona llaves) | `map.keys_view()` |
+| `v.slice(a, b)` (copia) | `v.view_of()[a..b]` |
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Por qué Blood rechazó salida.push(Skill { id: id, copias: n }) dentro del bucle for id in ids?'}
+  options={[
+    'Porque u64 no se puede copiar dentro de un struct.',
+    'Porque el bucle for toma prestado id y salida escapa del bucle necesitando un str propio (id.clone()).',
+    'Porque push solo acepta literales de texto.'
+  ]}
+  correctIndex={1}
+  explanation={'Guardar una vista prestada de un bucle dentro de una colección devuelta provoca view_escapes; id.clone() entrega propiedad clara al struct Skill.'}
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'Si solo vas a leer la longitud o comparar una clave de un Map, ¿qué método evita clonar?'}
+  options={[
+    'map.keys_view()',
+    'map.clone()',
+    'map.entries()'
+  ]}
+  correctIndex={0}
+  explanation={'keys_view() expone una vista de lectura sin duplicar cada cadena en memoria.'}
+/>

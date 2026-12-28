@@ -11,7 +11,8 @@ let isOpen = $state(false);
 
 const links = [
   { href: '/', label: 'Inicio', match: (p: string) => p === '/' },
-  { href: '/#clases', label: '8 Clases', match: (p: string) => p.startsWith('/clases') },
+  { href: '/#playground', label: 'Playground WASM', match: () => false },
+  { href: '/#clases', label: '15 Clases', match: (p: string) => p.startsWith('/clases') },
   { href: '/#comparador', label: 'Blood vs Rust', match: () => false },
   { href: '/#instalar', label: 'Instalar Linux', match: () => false },
   { href: '/referencia/', label: 'Referencia', match: (p: string) => p.startsWith('/referencia') },

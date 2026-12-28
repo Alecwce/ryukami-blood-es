@@ -23,7 +23,7 @@ interface Props {
 
 const { title, description, noIndex = false } = Astro.props;
 const currentPath = Astro.url.pathname;
-const siteOrigin = Astro.site ?? new URL('https://learn.ryukamilabs.com');
+const siteOrigin = Astro.site ?? new URL('https://blood.ryukamilabs.com');
 const canonicalUrl = new URL(currentPath, siteOrigin).toString();
 const ogImageUrl = new URL('/og-blood-es.png', siteOrigin).toString();
 ---
@@ -91,11 +91,17 @@ const ogImageUrl = new URL('/og-blood-es.png', siteOrigin).toString();
 
         <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-5 font-mono text-xs font-semibold">
           <a
+            href="/#playground"
+            class="inline-flex min-h-9 items-center px-1.5 text-[var(--sub)] transition-colors hover:text-[var(--inti)]"
+          >
+            Playground
+          </a>
+          <a
             href="/#clases"
             aria-current={currentPath.startsWith('/clases') ? 'page' : undefined}
             class={`inline-flex min-h-9 items-center px-1.5 transition-colors hover:text-[var(--inti)] ${currentPath.startsWith('/clases') ? 'text-[var(--inti)]' : 'text-[var(--sub)]'}`}
           >
-            8 Clases
+            15 Clases
           </a>
           <a
             href="/#comparador"
@@ -134,6 +140,9 @@ const ogImageUrl = new URL('/og-blood-es.png', siteOrigin).toString();
             Creado por <strong class="text-[var(--ink)]">{COURSE_META.author}</strong> · {COURSE_META.location}.
             Probado con Blood <code class="font-mono text-[var(--laguna)]">v{COURSE_META.bloodVersion}</code> (pre-alfa) y Rust <code class="font-mono text-[var(--laguna)]">v{COURSE_META.rustVersion}</code>.
           </p>
+          <p class="text-xs text-[var(--muted)]">
+            Curso comunitario independiente en español · no afiliado oficialmente a Anomaly ni a blood-lang.org.
+          </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-4 font-mono text-xs">
@@ -142,6 +151,9 @@ const ogImageUrl = new URL('/og-blood-es.png', siteOrigin).toString();
           </a>
           <a href={COURSE_META.bloodRepo} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-9 items-center text-[var(--sub)] hover:text-[var(--ink)] hover:underline">
             anomalyco/blood
+          </a>
+          <a href={COURSE_META.repoUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-9 items-center text-[var(--sub)] hover:text-[var(--ink)] hover:underline">
+            GitHub del curso
           </a>
           <a href={COURSE_META.bloodDocs} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-9 items-center text-[var(--sub)] hover:text-[var(--ink)] hover:underline">
             blood-lang.org

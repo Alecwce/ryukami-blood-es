@@ -1,0 +1,71 @@
+---
+title: "Bytes, UTF-8 seguro y std.json"
+num: 12
+summary: "Convierte texto a bytes UTF-8 y serializa informes estructurados para agentes usando @derive(std.Json)."
+duration: "15 min"
+status: "verificada"
+statusLabel: "Verificada en Nativo"
+bloodVersion: "0.0.25"
+verifiedNote: "Test mod12 json encode passed en nativo (clang 18.1.3)"
+---
+
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
+Un agente moderno (OpenCode, Claude Code o Antigravity) consume mejor **JSON estructurado** que texto libre. Blood incluye serialización JSON integrada en `std.json` sin instalar dependencias externas.
+
+## 1. `@derive(std.Json)` en [`/laboratorio/main.blood`](/laboratorio/main.blood)
+
+```blood
+@derive(std.Json)
+struct ResumenJson {
+    total_ids: u64,
+    conflictos: u64,
+    motor: str,
+}
+
+fn serializar_resumen(total_ids: u64, conflictos: u64) -> str {
+    let r = ResumenJson { total_ids: total_ids, conflictos: conflictos, motor: "blood-0.0.25" }
+    std.json.encode(r)
+}
+
+test "mod12 json encode" {
+    let out = serializar_resumen(3u64, 2u64)
+    assert out.contains("blood-0.0.25")
+    assert out.contains("3")
+}
+```
+
+## 2. Seguridad UTF-8 al cruzar fronteras (`Bytes` / `[u8]`)
+
+Cuando recibas datos desde disco, red o **WebAssembly**, trata la entrada como bytes crudos y valida UTF-8 antes de parsear CSV:
+
+```blood
+let texto = try { std.text.from_utf8_slice(input)? } catch { _ => { return -1 } }
+```
+
+- Cortar un `str` en medio de una tilde o emoji (`s[a..b]`) dispara `utf8_boundary`.
+- Usa `.chars()` o `from_utf8_slice` para entradas externas.
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Qué atributo permite que Blood genere automáticamente std.json.encode() para ResumenJson?'}
+  options={[
+    '#[derive(Serialize)]',
+    '@derive(std.Json)',
+    'impl Json for ResumenJson {}'
+  ]}
+  correctIndex={1}
+  explanation={'Blood usa la sintaxis de atributos con @: @derive(std.Json) habilita encode/decode en std.json.'}
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Por qué analizar_csv valida std.text.from_utf8_slice(input) antes de ejecutar informe(texto)?'}
+  options={[
+    'Para evitar procesar secuencias UTF-8 inválidas y devolver explícitamente -1 hacia JavaScript.',
+    'Porque WebAssembly solo acepta archivos ASCII de 7 bits.',
+    'Para comprimir el archivo CSV antes de contarlo.'
+  ]}
+  correctIndex={0}
+  explanation={'Validar la frontera de bytes impide traps internos y mantiene un contrato limpio con el host JS.'}
+/>

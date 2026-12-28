@@ -1,0 +1,71 @@
+namespace radar_wasm
+
+fn extra_definitions(copies: u64) -> u64 {
+    if copies > 1 { copies - 1 } else { 0 }
+}
+
+fn registro(linea: str) -> Option<(str, str)> {
+    let campos = linea.split(",")
+    if campos.len() != 2 { return .None }
+    let id = campos[0].trim()
+    let origen = campos[1].trim()
+    if id.len() == 0 || origen.len() == 0 { return .None }
+    .Some((id, origen))
+}
+
+fn agrupar(texto: str) -> Map<str, Vec<str>> {
+    let grupos = Map.new<str, Vec<str>>()
+    let filas = texto.lines()
+    for i in 1..filas.len() {
+        let .Some(fila) = registro(filas[i]) else { continue }
+        let fuentes = grupos.remove(fila.0).unwrap_or(Vec.new<str>())
+        fuentes.push(fila.1)
+        grupos.insert(fila.0, fuentes)
+    }
+    grupos
+}
+
+fn informe(texto: str) -> str {
+    let grupos = agrupar(texto)
+    let ids = Vec.new<str>()
+    for id in grupos.keys_view() { ids.push(id.clone()) }
+    ids.sort()
+    let salida = ""
+    for id in ids {
+        if grupos.lookup(id) is .Some(fuentes) {
+            let extra = extra_definitions(fuentes.len())
+            if extra > 0 { salida = "$salida$id: $extra\n" }
+        }
+    }
+    salida
+}
+
+@export("extra_definitions")
+pub fn wasm_extra_definitions(copies: u64) -> u64 {
+    extra_definitions(copies)
+}
+
+@export("analizar_csv")
+pub fn wasm_analizar_csv(input: [u8], mut out: [u8]) -> i32 {
+    let texto = try { std.text.from_utf8_slice(input)? } catch { _ => { return -1 } }
+    let res = informe(texto)
+    let bytes = std.bytes.of_str(res)
+    if bytes.len() > out.len() { return -2 }
+    for i in 0..bytes.len() {
+        out[i] = bytes[i]
+    }
+    bytes.len().to_i32()
+}
+
+pub fn main() {}
+
+test "wasm extra_definitions" {
+    assert extra_definitions(0) == 0
+    assert extra_definitions(1) == 0
+    assert extra_definitions(3) == 2
+}
+
+test "wasm informe puro" {
+    let csv = "id,origen\nreview,global\ndeploy,proyecto\nreview,proyecto\nformat,global\ndeploy,equipo\nreview,equipo\n"
+    assert informe(csv) == "deploy: 1\nreview: 2\n"
+}

@@ -1,0 +1,85 @@
+---
+title: "Errores con try, catch y operador ??"
+num: 11
+summary: "Define tu enum CsvError, propaga con fail y captura errores calificados sin ocultar fallos reales."
+duration: "14 min"
+status: "verificada"
+statusLabel: "Verificada en Nativo"
+bloodVersion: "0.0.25"
+verifiedNote: "Diagnóstico real unsupported_pattern aprendido en Blood 0.0.25 + test mod11 passed"
+---
+
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
+Además de propagar errores con `?`, **Blood `0.0.25`** te deja definir errores de dominio con `enum`, lanzarlos con `fail` y recuperarlos explícitamente con `try / catch` y `??`.
+
+## 1. Hallazgo real del compilador en `catch`
+
+Cuando escribimos `.Vacio => .None` dentro de `catch`, Blood `0.0.25` exigió el **nombre completo del tipo de error**:
+
+```text
+[check] rejected unsupported_pattern: a `catch` arm must name its error type
+(e.g. `Error.Vacio`), not a bare or leading-dot variant
+```
+
+Y también exigió tipo esperado `let r: Option<str> = try { ... }` para usar `.Some(par.1)`.
+
+## 2. Código real verificado ([`/laboratorio/main.blood`](/laboratorio/main.blood))
+
+```blood
+enum CsvError {
+    Vacio,
+    SinComa,
+}
+
+fn validar_fila(linea: str) -> (str, str) fails { CsvError } {
+    let limpia = linea.trim()
+    if limpia.len() == 0 { fail .Vacio }
+    let partes = limpia.split(",")
+    if partes.len() != 2 { fail .SinComa }
+    (partes[0].trim(), partes[1].trim())
+}
+
+fn origen_o_defecto(linea: str) -> str {
+    let r: Option<str> = try {
+        let par = validar_fila(linea)?
+        .Some(par.1)
+    } catch {
+        CsvError.Vacio => .None,
+        CsvError.SinComa => .None,
+    }
+    r ?? "desconocido"
+}
+```
+
+```blood
+test "mod11 try catch default" {
+    assert origen_o_defecto("review,global") == "global"
+    assert origen_o_defecto("   ") == "desconocido"
+    assert origen_o_defecto("fila-invalida") == "desconocido"
+}
+```
+
+<PredictionChallenge
+  client:load
+  prompt={'En Blood 0.0.25, ¿cómo debe escribirse la rama de un catch para capturar la variante Vacio de CsvError?'}
+  options={[
+    'Vacio => .None',
+    '.Vacio => .None',
+    'CsvError.Vacio => .None'
+  ]}
+  correctIndex={2}
+  explanation={'Blood 0.0.25 exige calificar el tipo de error en catch (CsvError.Vacio); usar punto inicial o variante suelta lanza unsupported_pattern.'}
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Qué devuelve origen_o_defecto("fila-invalida")?'}
+  options={[
+    'Un error no capturado que cierra el programa.',
+    '"desconocido" gracias a catch + el operador ?? sobre Option.',
+    '"" (cadena vacía).'
+  ]}
+  correctIndex={1}
+  explanation={'validar_fila lanza CsvError.SinComa, catch lo convierte en .None y el operador ?? aplica el valor por defecto "desconocido".'}
+/>

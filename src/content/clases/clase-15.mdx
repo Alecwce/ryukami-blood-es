@@ -1,0 +1,72 @@
+---
+title: "Perfilado, lint y publicación"
+num: 15
+summary: "Cierra el curso con blood lint, profile, bench, gestión de versiones pre-alfa y checklist open source."
+duration: "14 min"
+status: "verificada"
+statusLabel: "Guía operativa v0.0.25"
+bloodVersion: "0.0.25"
+verifiedNote: "Verbs confirmados en blood 0.0.25 --help y scripts/build-wasm.sh"
+---
+
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
+Terminaste el recorrido completo de **Blood desde Cero ES**. Esta última clase ordena cómo mantener tu código limpio y honesto mientras Blood evoluciona hacia `1.0`.
+
+## 1. Flujo diario real en `blood 0.0.25`
+
+```bash
+# 1. Revisar tipos y propiedad sin enlazar
+blood check
+
+# 2. Revisar estilo, código muerto y solidez
+blood lint
+
+# 3. Pruebas rápidas en VM + pruebas completas en nativo (Clang 18)
+blood test --engine vm
+blood test
+
+# 4. Perfilar y medir rendimiento reproducible
+blood profile
+blood bench
+
+# 5. Compilar binario web sin imports (75 KB)
+./scripts/build-wasm.sh
+```
+
+## 2. Sobrevivir a cambios pre-alfa (`blood update`)
+
+Como Blood está en **`v0.0.25`**, fija siempre la versión probada en tus notas y repositorios:
+
+1. Corre `blood check && blood test` tras actualizar.
+2. Si un ejemplo se rompe, consulta `blood guide upgrading` y `blood guide traps`.
+3. Publica cada cambio con fecha y versión (`Probado en Blood v0.0.25 · Linux x86_64`).
+
+## 3. Siguiente misión en Ryukami Labs
+
+- **Para producción:** implementa el diagnóstico de `SKILL.md` en **Rust** dentro de **Chopux**.
+- **Para comunidad:** crea ejemplos reproducibles, reporta bugs reales a `anomalyco/blood` y comparte tus resultados comparativos.
+
+<PredictionChallenge
+  client:load
+  prompt={'Antes de actualizar tu curso o repo a una nueva versión pre-alfa de Blood, ¿qué paso garantiza honestidad técnica?'}
+  options={[
+    'Cambiar solo el texto "v0.0.25" por la nueva versión sin recompilar.',
+    'Volver a correr blood check, blood test y el script WASM en Linux y documentar cualquier cambio.',
+    'Desactivar las pruebas de MemFs permanentemente.'
+  ]}
+  correctIndex={1}
+  explanation={'En lenguajes pre-alfa siempre se re-ejecutan las pruebas reales y se fija exactamente qué versión pasó cada ejercicio.'}
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Qué combinación de lenguajes recomienda esta guía para 2027?'}
+  options={[
+    'Todo en Blood 0.0.25 incluyendo clientes comerciales.',
+    'TypeScript/Svelte para productos, Rust para motores críticos (Chopux, WebOS) y Blood para laboratorio y educación.',
+    'Solo bash scripts sin pruebas.'
+  ]}
+  correctIndex={1}
+  explanation={'Aprovechas lo mejor de cada ecosistema sin arriesgar estabilidad comercial.'}
+/>

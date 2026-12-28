@@ -4,6 +4,7 @@ import { LESSONS_META } from '../lib/courseData';
 
 const STORAGE_KEY = 'blood-es-progress';
 let done = $state<string[]>([]);
+let seasonFilter = $state<'all' | 1 | 2>('all');
 
 function readProgress(): string[] {
   try {
@@ -35,18 +36,31 @@ $effect(() => {
   return () => window.removeEventListener('blood-progress-updated', onUpdate);
 });
 
+const totalCount = LESSONS_META.length;
 const completedCount = $derived(LESSONS_META.filter((l) => done.includes(l.slug)).length);
-const pct = $derived(Math.round((completedCount / LESSONS_META.length) * 100));
+const pct = $derived(Math.round((completedCount / totalCount) * 100));
+const filteredLessons = $derived(
+  seasonFilter === 'all' ? LESSONS_META : LESSONS_META.filter((l) => l.season === seasonFilter),
+);
 
 const chakanaNodes = [
-  { slug: 'clase-01', x: 52, y: 12, label: '01' },
-  { slug: 'clase-02', x: 84, y: 28, label: '02' },
-  { slug: 'clase-03', x: 96, y: 56, label: '03' },
-  { slug: 'clase-04', x: 84, y: 84, label: '04' },
-  { slug: 'clase-05', x: 52, y: 98, label: '05' },
-  { slug: 'clase-06', x: 20, y: 84, label: '06' },
-  { slug: 'clase-07', x: 8, y: 56, label: '07' },
-  { slug: 'clase-08', x: 20, y: 28, label: '08' },
+  // Inner ring: Temporada 1 (01-08)
+  { slug: 'clase-01', x: 64, y: 24, label: '01' },
+  { slug: 'clase-02', x: 92, y: 38, label: '02' },
+  { slug: 'clase-03', x: 102, y: 66, label: '03' },
+  { slug: 'clase-04', x: 92, y: 94, label: '04' },
+  { slug: 'clase-05', x: 64, y: 108, label: '05' },
+  { slug: 'clase-06', x: 36, y: 94, label: '06' },
+  { slug: 'clase-07', x: 26, y: 66, label: '07' },
+  { slug: 'clase-08', x: 36, y: 38, label: '08' },
+  // Outer stepped ring: Temporada 2 (09-15)
+  { slug: 'clase-09', x: 64, y: 2, label: '09' },
+  { slug: 'clase-10', x: 118, y: 20, label: '10' },
+  { slug: 'clase-11', x: 130, y: 66, label: '11' },
+  { slug: 'clase-12', x: 118, y: 112, label: '12' },
+  { slug: 'clase-13', x: 64, y: 130, label: '13' },
+  { slug: 'clase-14', x: 10, y: 112, label: '14' },
+  { slug: 'clase-15', x: 0, y: 66, label: '15' },
 ];
 
 function lessonLabel(slug: string): string {
@@ -66,22 +80,22 @@ function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string
   <aside class="lg:col-span-4 pixel-panel p-6 lg:sticky lg:top-24">
     <div class="flex items-center justify-between gap-2 mb-4">
       <h3 class="font-pixel text-sm text-[var(--ink)]">Chakana de progreso</h3>
-      <span class="badge-pixel badge-inti font-mono">{completedCount}/8 · {pct}%</span>
+      <span class="badge-pixel badge-inti font-mono">{completedCount}/{totalCount} · {pct}%</span>
     </div>
 
-    <div class="mx-auto max-w-[240px] py-2">
-      <svg viewBox="0 0 128 128" shape-rendering="crispEdges" class="w-full h-auto" aria-labelledby="chakana-title">
-        <title id="chakana-title">Chakana andina: {completedCount} de 8 clases completadas</title>
+    <div class="mx-auto max-w-[260px] py-2">
+      <svg viewBox="0 0 154 150" shape-rendering="crispEdges" class="w-full h-auto" aria-labelledby="chakana-title">
+        <title id="chakana-title">Chakana andina: {completedCount} de {totalCount} clases completadas</title>
         <!-- Base stepped Andean Cross -->
         <path
-          d="M44 4h40v20h20v20h20v40h-20v20H84v20H44v-20H24V84H4V44h20V24h20z"
+          d="M52 12h48v20h24v20h20v46h-20v20h-24v20H52v-20H28v-20H8V52h20V32h24z"
           fill="var(--elevated)"
           stroke="var(--line-strong)"
           stroke-width="2"
         />
         <!-- Center eye -->
-        <rect x="52" y="52" width="24" height="24" fill="var(--bg)" stroke="var(--blood)" stroke-width="2" />
-        <rect x="58" y="58" width="12" height="12" fill={completedCount === 8 ? '#F4C430' : '#D92638'} />
+        <rect x="64" y="63" width="24" height="24" fill="var(--bg)" stroke="var(--blood)" stroke-width="2" />
+        <rect x="70" y="69" width="12" height="12" fill={completedCount === totalCount ? '#F4C430' : '#D92638'} />
 
         {#each chakanaNodes as node}
           {@const active = done.includes(node.slug)}
@@ -121,14 +135,14 @@ function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string
       ></div>
     </div>
 
-    {#if completedCount === 8}
+    {#if completedCount === totalCount}
       <div class="mt-4 border-2 border-[var(--inti)] bg-[color-mix(in_srgb,var(--inti-fill)_18%,transparent)] p-3 text-xs leading-relaxed text-[var(--ink)] flex items-start gap-2">
         <Sparkles size={15} class="text-[var(--inti)] shrink-0 mt-0.5" />
-        <span><strong>Chakana completa · 8/8 clases dominadas.</strong> Siguiente paso: repasa la referencia rápida y lleva la lógica a Chopux en Rust.</span>
+        <span><strong>Chakana completa · {totalCount}/{totalCount} clases dominadas.</strong> Siguiente paso: repasa la referencia rápida y lleva el motor a Chopux en Rust.</span>
       </div>
     {:else}
       <p class="mt-3 text-xs leading-relaxed text-[var(--sub)]">
-        Marca cada clase al terminarla para encender los 8 peldaños de la Chakana. Se guarda solo en tu navegador (<code class="font-mono text-[var(--laguna)]">localStorage</code>).
+        Marca cada clase al terminarla para encender los {totalCount} peldaños de la Chakana. Se guarda solo en tu navegador (<code class="font-mono text-[var(--laguna)]">localStorage</code>).
       </p>
     {/if}
 
@@ -144,43 +158,67 @@ function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string
     {/if}
   </aside>
 
-  <!-- 8 Lessons list -->
-  <div class="lg:col-span-8 divide-y-2 divide-[var(--line)] border-2 border-[var(--line-strong)] bg-[var(--surface)]">
-    {#each LESSONS_META as lesson}
-      {@const isDone = done.includes(lesson.slug)}
-      <a
-        href={`/clases/${lesson.slug}/`}
-        class="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 transition-colors hover:bg-[var(--elevated)]"
-      >
-        <div class="flex items-start gap-4 min-w-0">
-          <span
-            class={`shrink-0 flex h-11 w-11 items-center justify-center border-2 font-pixel text-sm ${
-              isDone
-                ? 'border-[#8a5a00] bg-[#f4c430] text-[#14121f]'
-                : 'border-[var(--line-strong)] bg-[var(--bg)] text-[var(--blood)]'
-            }`}
-          >
-            {String(lesson.num).padStart(2, '0')}
-          </span>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h3 class="text-base font-bold text-[var(--ink)] group-hover:text-[var(--inti)]">
-                {lesson.title}
-              </h3>
-              {#if isDone}
-                <CircleCheck size={15} class="text-[var(--inti)] shrink-0" />
-              {/if}
-            </div>
-            <p class="mt-1 text-sm text-[var(--sub)]">{lesson.summary}</p>
-            <div class="mt-2.5 flex flex-wrap items-center gap-2">
-              <span class={`badge-pixel ${badgeClass(lesson.status)}`}>{lesson.statusLabel}</span>
-              <span class="badge-pixel">{lesson.duration}</span>
+  <!-- 15 Lessons list with season filter -->
+  <div class="lg:col-span-8 space-y-4">
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar clases por temporada">
+      {#each [
+        ['all', 'Todas (15)'],
+        [1, 'Temporada 1 · Piloto (01–08)'],
+        [2, 'Temporada 2 · Dominio & WASM (09–15)'],
+      ] as [key, label]}
+        <button
+          type="button"
+          aria-pressed={seasonFilter === key}
+          onclick={() => (seasonFilter = key as 'all' | 1 | 2)}
+          class={`cursor-pointer min-h-9 border-2 px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors ${
+            seasonFilter === key
+              ? 'border-[var(--inti)] bg-[var(--elevated)] text-[var(--inti)]'
+              : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--sub)] hover:text-[var(--ink)]'
+          }`}
+        >
+          {label}
+        </button>
+      {/each}
+    </div>
+
+    <div class="divide-y-2 divide-[var(--line)] border-2 border-[var(--line-strong)] bg-[var(--surface)]">
+      {#each filteredLessons as lesson}
+        {@const isDone = done.includes(lesson.slug)}
+        <a
+          href={`/clases/${lesson.slug}/`}
+          class="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 transition-colors hover:bg-[var(--elevated)]"
+        >
+          <div class="flex items-start gap-4 min-w-0">
+            <span
+              class={`shrink-0 flex h-11 w-11 items-center justify-center border-2 font-pixel text-sm ${
+                isDone
+                  ? 'border-[#8a5a00] bg-[#f4c430] text-[#14121f]'
+                  : 'border-[var(--line-strong)] bg-[var(--bg)] text-[var(--blood)]'
+              }`}
+            >
+              {String(lesson.num).padStart(2, '0')}
+            </span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-base font-bold text-[var(--ink)] group-hover:text-[var(--inti)]">
+                  {lesson.title}
+                </h3>
+                {#if isDone}
+                  <CircleCheck size={15} class="text-[var(--inti)] shrink-0" />
+                {/if}
+              </div>
+              <p class="mt-1 text-sm text-[var(--sub)]">{lesson.summary}</p>
+              <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                <span class={`badge-pixel ${badgeClass(lesson.status)}`}>{lesson.statusLabel}</span>
+                <span class="badge-pixel">T{lesson.season}</span>
+                <span class="badge-pixel">{lesson.duration}</span>
+              </div>
             </div>
           </div>
-        </div>
-        <ArrowRight size={18} class="shrink-0 text-[var(--sub)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--inti)]" />
-      </a>
-    {/each}
+          <ArrowRight size={18} class="shrink-0 text-[var(--sub)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--inti)]" />
+        </a>
+      {/each}
+    </div>
   </div>
 </div>
 

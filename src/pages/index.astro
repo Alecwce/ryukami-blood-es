@@ -3,12 +3,13 @@ import { BookOpen, Download, ShieldAlert } from '@lucide/svelte';
 import { codeToHtml } from 'shiki';
 import AndeanHeroScene from '../components/AndeanHeroScene.astro';
 import BloodRustComparator from '../components/BloodRustComparator.svelte';
+import BloodWasmPlayground from '../components/BloodWasmPlayground.svelte';
 import ChakanaProgress from '../components/ChakanaProgress.svelte';
 import HeroContinueCta from '../components/HeroContinueCta.svelte';
 import PixelDragonLlama from '../components/PixelDragonLlama.astro';
 import TocapuDivider from '../components/TocapuDivider.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { COMPARE_TABS, COURSE_META, EXTENDED_MODULES } from '../lib/courseData';
+import { COMPARE_TABS, COURSE_META } from '../lib/courseData';
 
 const highlighted: Record<string, { bloodHtml: string; rustHtml: string }> = {};
 for (const tab of COMPARE_TABS) {
@@ -20,8 +21,8 @@ for (const tab of COMPARE_TABS) {
 ---
 
 <BaseLayout
-  title="Blood desde Cero ES · Taller Andino de Alex II Lazo | Ryukami Academy"
-  description="Aprende Blood v0.0.25 en español construyendo un analizador de conflictos de skills para agentes IA comparado con Rust. Diseño Pixel Art Andino Moderno."
+  title="Blood desde Cero ES · 15 Clases + Playground WASM | Ryukami Academy"
+  description="Curso comunitario en español de Blood v0.0.25: 15 clases verificadas en nativo (Clang 18) y binario real WebAssembly de 75 KB en tu navegador."
 >
   <!-- HERO: Andean Cyber-Loom -->
   <section class="relative overflow-hidden border-b-2 border-[var(--line-strong)] pt-12 pb-44 sm:pt-16 sm:pb-56">
@@ -29,8 +30,8 @@ for (const tab of COMPARE_TABS) {
       <div class="lg:col-span-7 space-y-6">
         <div class="flex flex-wrap items-center gap-2">
           <span class="badge-pixel badge-blood">BLOOD v{COURSE_META.bloodVersion} · PRE-ALFA</span>
-          <span class="badge-pixel badge-ok">VM VERIFICADA 7/7</span>
-          <span class="badge-pixel badge-inti">ESPAÑOL · JUNÍN, PE</span>
+          <span class="badge-pixel badge-ok">NATIVO + WASM 75 KB</span>
+          <span class="badge-pixel badge-inti">15 CLASES · JUNÍN, PE</span>
         </div>
 
         <h1 class="text-3xl sm:text-5xl text-[var(--ink)] tracking-tight">
@@ -90,27 +91,41 @@ for (const tab of COMPARE_TABS) {
 
   <TocapuDivider tone="inti" />
 
-  <!-- RUTA DE 8 CLASES + CHAKANA -->
+  <!-- PLAYGROUND WEBASSEMBLY REAL -->
+  <section id="playground" class="wrap py-16 sm:py-20 space-y-6">
+    <div class="max-w-2xl space-y-3">
+      <h2 class="text-xl sm:text-2xl text-[var(--ink)]">PRUÉBALO EN VIVO · BLOOD EN WEBASSEMBLY</h2>
+      <p class="text-base text-[var(--sub)]">
+        Este analizador ejecuta el binario <code class="font-mono text-[var(--laguna)]">blood_radar.wasm</code> (75 KB, 0 imports) compilado directamente desde <a href="/wasm/main.blood" download class="text-[var(--inti)] underline">Blood 0.0.25</a> en tu navegador, sin servidor.
+      </p>
+    </div>
+
+    <BloodWasmPlayground client:load />
+  </section>
+
+  <TocapuDivider tone="laguna" />
+
+  <!-- RUTA COMPLETA · 15 CLASES + CHAKANA -->
   <section id="clases" class="wrap py-16 sm:py-20 space-y-8">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div class="max-w-2xl space-y-3">
-        <h2 class="text-xl sm:text-2xl text-[var(--ink)]">RUTA PILOTO · 8 CLASES</h2>
+        <h2 class="text-xl sm:text-2xl text-[var(--ink)]">RUTA COMPLETA · 15 CLASES</h2>
         <p class="text-base text-[var(--sub)]">
-          Empezamos contando duplicados con un entero y terminamos comparando el CLI completo de solo lectura en Blood y Rust.
+          Temporada 1 (piloto CLI comparado con Rust) y Temporada 2 (structs, <code class="font-mono text-[var(--laguna)]">view</code>, <code class="font-mono text-[var(--laguna)]">try/catch</code>, JSON, WebAssembly y motor diagnóstico).
         </p>
       </div>
       <div class="flex flex-wrap gap-2">
         <a href="/inicio/main.blood" download class="badge-pixel badge-ok min-h-9 hover:underline">
           <Download size={12} /> inicio/main.blood
         </a>
-        <a href="/inicio/extra.rs" download class="badge-pixel badge-inti min-h-9 hover:underline">
-          <Download size={12} /> inicio/extra.rs
-        </a>
         <a href="/radar/main.blood" download class="badge-pixel badge-laguna min-h-9 hover:underline">
           <Download size={12} /> radar/main.blood
         </a>
-        <a href="/radar/radar.rs" download class="badge-pixel badge-inti min-h-9 hover:underline">
-          <Download size={12} /> radar/radar.rs
+        <a href="/laboratorio/main.blood" download class="badge-pixel badge-inti min-h-9 hover:underline">
+          <Download size={12} /> laboratorio/main.blood
+        </a>
+        <a href="/wasm/blood_radar.wasm" download class="badge-pixel badge-blood min-h-9 hover:underline">
+          <Download size={12} /> blood_radar.wasm
         </a>
       </div>
     </div>
@@ -153,13 +168,19 @@ blood new radar &amp;&amp; cd radar
 blood check
 # ok: check
 
-# 3. Correr pruebas puras SIN necesitar Clang
+# 3. Correr pruebas en VM (rápido) o en nativo (Clang 18 + LLD)
 blood test --engine vm
 # ok listed=0 picked=7 executed=7 passed=7 failed=0 skipped=0 refused=0
 
-# 4. Opcional: compilar binarios nativos y pruebas MemFs
 sudo apt install -y clang lld
-blood test &amp;&amp; blood run</code></pre>
+blood test
+# ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
+blood run -- inventario.csv
+# deploy: 1
+# review: 2
+
+# 4. Compilar módulo WebAssembly real (75 KB, 0 imports)
+./scripts/build-wasm.sh</code></pre>
       </div>
     </div>
   </section>
@@ -189,16 +210,23 @@ review,equipo</code></pre>
       </div>
 
       <div class="lg:col-span-7 space-y-4">
-        <h2 class="text-xl text-[var(--ink)]">TEMARIO EXTENDIDO (15 MÓDULOS)</h2>
+        <h2 class="text-xl text-[var(--ink)]">ARCHIVOS Y VERIFICACIÓN REAL</h2>
         <p class="text-sm text-[var(--sub)]">
-          Hoja de ruta completa para expandir esta web conforme Blood avance hacia <code class="font-mono text-[var(--inti)]">1.0</code>.
+          Todos los módulos descargables están compilados y verificados con <code class="font-mono text-[var(--inti)]">blood 0.0.25</code> (<code class="font-mono text-[var(--laguna)]">clang 18.1.3 + lld 18.1.3</code>) y <code class="font-mono text-[var(--inti)]">rustc 1.100.1</code>.
         </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-          {EXTENDED_MODULES.map(([num, label]) => (
-            <div class="border border-[var(--line-strong)] bg-[var(--surface)] p-3 flex items-start gap-2.5">
-              <span class="font-pixel text-[11px] text-[var(--blood)] shrink-0">{num}</span>
-              <span class="text-xs leading-snug text-[var(--sub)]">{label}</span>
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {[
+            ['public/inicio/main.blood', 'Clase 01 · 7/7 tests VM', '/inicio/main.blood'],
+            ['public/inicio/extra.rs', 'Clase 02 · 1/1 rustc', '/inicio/extra.rs'],
+            ['public/radar/main.blood', 'Clases 03–08 · 3/3 nativo (MemFs)', '/radar/main.blood'],
+            ['public/radar/radar.rs', 'Clase 08 · CLI Rust equivalente', '/radar/radar.rs'],
+            ['public/laboratorio/main.blood', 'Clases 09–14 · 5/5 nativo', '/laboratorio/main.blood'],
+            ['public/wasm/blood_radar.wasm', 'Clase 13 · wasm32 (75 KB, 0 imports)', '/wasm/blood_radar.wasm'],
+          ].map(([name, desc, href]) => (
+            <a href={href} download class="border border-[var(--line-strong)] bg-[var(--surface)] p-3.5 hover:border-[var(--inti)] transition-colors">
+              <p class="font-mono text-xs font-semibold text-[var(--inti)]">{name}</p>
+              <p class="mt-1 text-xs text-[var(--sub)]">{desc}</p>
+            </a>
           ))}
         </div>
       </div>

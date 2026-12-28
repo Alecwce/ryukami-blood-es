@@ -162,7 +162,7 @@ function stripExcerpt(html: string): string {
       </ul>
     {:else}
       <p class="text-sm text-[var(--sub)]">
-        Escribe cualquier término de las 8 clases o de la referencia de Blood <code class="font-mono text-[var(--inti)]">v0.0.25</code>. Pulsa <kbd class="border border-[var(--line-strong)] bg-[var(--elevated)] px-1.5 py-0.5 text-[11px]">Esc</kbd> para cerrar.
+        Escribe cualquier término de las 15 clases o de la referencia de Blood <code class="font-mono text-[var(--inti)]">v0.0.25</code>. Pulsa <kbd class="border border-[var(--line-strong)] bg-[var(--elevated)] px-1.5 py-0.5 text-[11px]">Esc</kbd> para cerrar.
       </p>
     {/if}
   </div>

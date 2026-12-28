@@ -1,0 +1,11 @@
+Package {
+    name: "radar_wasm"
+    version: "0.1.0"
+    entry: "radar_wasm.main"
+    ffi: Ffi {
+        symbols: ["extra_definitions", "analizar_csv"]
+        common: Link {
+            ld_flags: ["--export-memory"]
+        }
+    }
+}

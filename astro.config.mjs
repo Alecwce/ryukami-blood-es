@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://learn.ryukamilabs.com',
+  site: 'https://blood.ryukamilabs.com',
   integrations: [mdx(), svelte(), sitemap()],
   markdown: {
     shikiConfig: {

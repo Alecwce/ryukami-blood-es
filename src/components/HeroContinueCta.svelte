@@ -37,12 +37,12 @@ const nextLesson = $derived(LESSONS_META.find((l) => !done.includes(l.slug)) ?? 
 {:else if nextLesson}
   <a href={`/clases/${nextLesson.slug}/`} class="btn-blood min-h-11">
     <span>Continuar Clase {String(nextLesson.num).padStart(2, '0')}</span>
-    <span class="border border-white/35 px-1.5 py-0.5 font-mono text-[10px]">{completedCount}/8</span>
+    <span class="border border-white/35 px-1.5 py-0.5 font-mono text-[10px]">{completedCount}/{LESSONS_META.length}</span>
     <ArrowRight size={15} />
   </a>
 {:else}
   <a href="/referencia/" class="btn-blood min-h-11">
     <BookOpen size={15} />
-    <span>Ver Referencia · 8/8</span>
+    <span>Ver Referencia · {LESSONS_META.length}/{LESSONS_META.length}</span>
   </a>
 {/if}

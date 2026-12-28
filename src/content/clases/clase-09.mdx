@@ -1,0 +1,84 @@
+---
+title: "Structs, enums y pattern matching"
+num: 9
+summary: "Modela cada skill con struct Skill y clasifica su riesgo usando enum Severidad y match exhaustivo."
+duration: "14 min"
+status: "verificada"
+statusLabel: "Verificada en Nativo"
+bloodVersion: "0.0.25"
+verifiedNote: "public/laboratorio/main.blood · blood test: 5/5 passed (clang 18.1.3)"
+---
+
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
+Hasta la Temporada 1 contábamos conflictos con tuplas `(str, str)` y enteros sueltos. En código real de **Blood `0.0.25`**, un `enum` exhaustivo y un `struct` evitan estados imposibles en compilación.
+
+## 1. Definición en [`/laboratorio/main.blood`](/laboratorio/main.blood)
+
+```blood
+enum Severidad {
+    Ok,
+    Duplicada,
+    Critica,
+}
+
+struct Skill {
+    id: str,
+    copias: u64,
+}
+
+fn clasificar(copias: u64) -> Severidad {
+    if copies_extra(copias) == 0 {
+        .Ok
+    } else if copies_extra(copias) == 1 {
+        .Duplicada
+    } else {
+        .Critica
+    }
+}
+
+fn etiqueta_severidad(s: Severidad) -> str {
+    match s {
+        .Ok => "ok",
+        .Duplicada => "revisar",
+        .Critica => "critico",
+    }
+}
+```
+
+- Cuando el tipo de retorno ya se conoce (`-> Severidad`), Blood permite usar **variantes con punto inicial**: `.Ok`, `.Duplicada`, `.Critica`.
+- `match s` obliga a cubrir **todos** los casos del enum; si mañana agregas `.Bloqueada`, el compilador te marca todos los lugares que debes actualizar.
+
+## 2. Prueba real ejecutada en nativo
+
+```blood
+test "mod09 severidad" {
+    assert etiqueta_severidad(clasificar(1u64)) == "ok"
+    assert etiqueta_severidad(clasificar(2u64)) == "revisar"
+    assert etiqueta_severidad(clasificar(3u64)) == "critico"
+}
+```
+
+<PredictionChallenge
+  client:load
+  prompt={'Si una skill aparece 2 veces en el inventario (review,global y review,proyecto), ¿qué devuelve etiqueta_severidad(clasificar(2u64))?'}
+  options={[
+    '"ok"',
+    '"revisar"',
+    '"critico"'
+  ]}
+  correctIndex={1}
+  explanation={'Con 2 copias hay 1 copia extra (copies_extra(2) == 1), así que clasificar devuelve .Duplicada y etiqueta_severidad imprime "revisar".'}
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Qué ventaja tiene enum Severidad frente a usar strings libres como "ok" o "critico"?'}
+  options={[
+    'El compilador verifica exhaustivamente que no olvides ningún estado en cada match.',
+    'Convierte automáticamente los errores en excepciones en tiempo de ejecución.',
+    'Elimina la necesidad de escribir pruebas unitarias.'
+  ]}
+  correctIndex={0}
+  explanation={'Un enum tipado impide typos como "critic" y garantiza que todos los match cubran el dominio completo.'}
+/>

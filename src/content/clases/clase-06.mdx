@@ -3,10 +3,10 @@ title: "Dependencias y pruebas en memoria"
 num: 6
 summary: "Reemplaza el acceso a disco real por std.sys.MemFs durante las pruebas usando provide { ... }."
 duration: "15 min"
-status: "vm-parcial"
-statusLabel: "Check OK · Nativo"
+status: "verificada"
+statusLabel: "Verificada en Nativo"
 bloodVersion: "0.0.25"
-verifiedNote: "blood check: ok · VM reporta honestamente: host effects require native execution"
+verifiedNote: "clang 18.1.3 + lld 18.1.3: MemFs ejecutado real · 3/3 passed"
 ---
 
 import PredictionChallenge from '../../components/PredictionChallenge.svelte';
@@ -30,19 +30,24 @@ test "disco en memoria" {
 - No queda basura temporal en tu disco real.
 - Tampoco hay peligro de sobrescribir archivos del usuario si un test tiene un bug.
 
-## 2. Hallazgo real en Blood `0.0.25` (sin Clang)
+## 2. Resultado real: VM sin Clang vs. Nativo con Clang 18
 
-Al ejecutar `blood test --engine vm` sobre [`/radar/main.blood`](/radar/main.blood), el compilador respondió exactamente esto:
+Sin Clang, `blood test --engine vm` reporta honestamente `refused` para `MemFs`:
 
 ```text
 $ blood test --engine vm
-query-v2 test scope=workspace
-radar.disco en memoria (depth 0, Direct) unprepared
 refused radar.disco en memoria: host effects require native execution
 listed=0 picked=3 executed=2 passed=2 failed=0 skipped=0 refused=1
 ```
 
-> **Lección de ingeniería real:** el compilador distingue honestamente entre pruebas puras (que corren en la VM) y pruebas con efectos de host (`MemFs`), pidiéndote Clang 16+ para correr esa prueba en modo nativo. **No inventes resultados:** documéntalo como `refused` hasta tener Clang.
+Con **`Ubuntu clang 18.1.3` + `LLD 18.1.3`**, la misma prueba `disco en memoria` corre y pasa en nativo:
+
+```text
+$ blood test
+ok listed=0 picked=3 executed=3 passed=3 failed=0 skipped=0 refused=0
+```
+
+> **Lección de ingeniería real:** la VM sirve para iterar rápido sobre lógica pura; el enlace nativo con Clang ejecuta y verifica los efectos reales (`MemFs`, `Fs`, `Stdio`).
 
 ## 3. Comparación con Rust
 

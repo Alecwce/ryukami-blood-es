@@ -6,7 +6,7 @@ const clases = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/clases' }),
   schema: z.object({
     title: z.string(),
-    num: z.number().int().min(1).max(8),
+    num: z.number().int().min(1).max(15),
     summary: z.string(),
     duration: z.string(),
     status: z.enum(['verificada', 'vm-parcial', 'laboratorio']),

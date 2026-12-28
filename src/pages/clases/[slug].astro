@@ -38,14 +38,14 @@ const badgeCls =
     <nav aria-label="Ruta de la clase" class="mb-8 font-mono text-xs text-[var(--sub)] flex flex-wrap items-center gap-2">
       <a href="/" class="inline-flex min-h-9 items-center hover:text-[var(--inti)] hover:underline">Inicio</a>
       <span aria-hidden="true">/</span>
-      <a href="/#clases" class="inline-flex min-h-9 items-center hover:text-[var(--inti)] hover:underline">8 Clases</a>
+      <a href="/#clases" class="inline-flex min-h-9 items-center hover:text-[var(--inti)] hover:underline">15 Clases</a>
       <span aria-hidden="true">/</span>
       <span class="text-[var(--inti)]">Clase {String(entry.data.num).padStart(2, '0')}</span>
     </nav>
 
     <header class="pixel-panel p-6 sm:p-8 mb-10 space-y-4">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="badge-pixel badge-blood font-pixel">CLASE {String(entry.data.num).padStart(2, '0')} / 08</span>
+        <span class="badge-pixel badge-blood font-pixel">CLASE {String(entry.data.num).padStart(2, '0')} / 15</span>
         <span class={`badge-pixel ${badgeCls}`}>{entry.data.statusLabel}</span>
         <span class="badge-pixel">Blood v{entry.data.bloodVersion}</span>
         <span class="badge-pixel"><Clock size={12} /> {entry.data.duration}</span>
@@ -95,6 +95,9 @@ const badgeCls =
               ['/inicio/extra.rs', 'inicio/extra.rs'],
               ['/radar/main.blood', 'radar/main.blood'],
               ['/radar/radar.rs', 'radar/radar.rs'],
+              ['/laboratorio/main.blood', 'laboratorio/main.blood'],
+              ['/wasm/main.blood', 'wasm/main.blood'],
+              ['/wasm/blood_radar.wasm', 'blood_radar.wasm (75 KB)'],
               ['/inventario.csv', 'inventario.csv'],
             ].map(([href, label]) => (
               <li>

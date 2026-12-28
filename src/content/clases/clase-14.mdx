@@ -1,0 +1,84 @@
+---
+title: "Motor completo para agentes IA"
+num: 14
+summary: "Combina validación de filas, Map, orden estable y conteo de conflictos para OpenCode, Claude Code y Antigravity."
+duration: "17 min"
+status: "verificada"
+statusLabel: "Verificada en Nativo"
+bloodVersion: "0.0.25"
+verifiedNote: "public/laboratorio/main.blood · test mod14 diagnostico passed"
+---
+
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
+En esta clase unimos todo lo construido en [`/laboratorio/main.blood`](/laboratorio/main.blood): validación con `CsvError`, conteo por identificador en un `Map<str, u64>`, clonado seguro para evitar `view_escapes` y conteo final de *skills* en conflicto.
+
+## 1. Función `diagnosticar(texto: str) -> Vec<Skill>`
+
+```blood
+fn diagnosticar(texto: str) -> Vec<Skill> {
+    let conteo = Map.new<str, u64>()
+    let filas = texto.lines()
+    for i in 1..filas.len() {
+        let par: Option<(str, str)> = try {
+            let p = validar_fila(filas[i])?
+            .Some(p)
+        } catch {
+            CsvError.Vacio => .None,
+            CsvError.SinComa => .None,
+        }
+        let .Some(fila) = par else { continue }
+        if fila.0.len() == 0 || fila.1.len() == 0 { continue }
+        let prev = conteo.remove(fila.0).unwrap_or(0u64)
+        conteo.insert(fila.0, prev + 1u64)
+    }
+    let ids = Vec.new<str>()
+    for id in conteo.keys_view() { ids.push(id.clone()) }
+    ids.sort()
+    let salida = Vec.new<Skill>()
+    for id in ids {
+        if conteo.lookup(id) is .Some(n) {
+            salida.push(Skill { id: id.clone(), copias: n })
+        }
+    }
+    salida
+}
+```
+
+## 2. Resultado real en prueba nativa
+
+```blood
+test "mod14 diagnostico" {
+    let csv = "id,origen\nreview,global\ndeploy,proyecto\nreview,proyecto\nformat,global\ndeploy,equipo\nreview,equipo\n"
+    let items = diagnosticar(csv)
+    assert items.len() == 3
+    assert contar_conflictos(items) == 2
+}
+```
+
+- `items.len() == 3`: `deploy`, `format`, `review` (en orden alfabético).
+- `contar_conflictos(items) == 2`: solo `deploy` y `review` tienen copias extra; `format` queda limpio.
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Qué diferencia hay entre items.len() (3) y contar_conflictos(items) (2) con el inventario base?'}
+  options={[
+    'Hay 3 IDs únicos registrados y 2 de ellos presentan definiciones repetidas.',
+    'La función descarta la primera fila del CSV al contar.',
+    'Es un bug de índice 0 vs 1.'
+  ]}
+  correctIndex={0}
+  explanation={'format aparece una sola vez (sin conflicto), mientras que deploy y review aparecen 2 y 3 veces respectivamente.'}
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Por qué conviene mantener el motor de diagnóstico en modo solo lectura?'}
+  options={[
+    'Porque borrar una skill global o de proyecto depende de la regla de prioridad de cada agente (OpenCode, Claude, Antigravity).',
+    'Porque Blood no tiene soporte de escritura en disco.',
+    'Para evitar usar ordenar los IDs.'
+  ]}
+  correctIndex={0}
+  explanation={'Un buen tool para agentes expone los hechos exactos (y salida JSON/CLI reproducible) antes de proponer cualquier cambio.'}
+/>
