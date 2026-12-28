@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ArrowRight, CheckCircle2 } from '@lucide/svelte';
+import { ArrowRight, CircleCheck, RotateCcw, Sparkles } from '@lucide/svelte';
 import { LESSONS_META } from '../lib/courseData';
 
 const STORAGE_KEY = 'blood-es-progress';
@@ -14,6 +14,16 @@ function readProgress(): string[] {
   } catch {
     return [];
   }
+}
+
+function resetProgress(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage restriction
+  }
+  done = [];
+  window.dispatchEvent(new CustomEvent('blood-progress-updated'));
 }
 
 $effect(() => {
@@ -39,6 +49,11 @@ const chakanaNodes = [
   { slug: 'clase-08', x: 20, y: 28, label: '08' },
 ];
 
+function lessonLabel(slug: string): string {
+  const found = LESSONS_META.find((l) => l.slug === slug);
+  return found ? `Clase ${String(found.num).padStart(2, '0')}: ${found.title}` : slug;
+}
+
 function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string {
   if (status === 'verificada') return 'badge-ok';
   if (status === 'vm-parcial') return 'badge-inti';
@@ -55,7 +70,8 @@ function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string
     </div>
 
     <div class="mx-auto max-w-[240px] py-2">
-      <svg viewBox="0 0 128 128" shape-rendering="crispEdges" class="w-full h-auto" role="img" aria-label={`Chakana andina: ${completedCount} de 8 clases completadas`}>
+      <svg viewBox="0 0 128 128" shape-rendering="crispEdges" class="w-full h-auto" aria-labelledby="chakana-title">
+        <title id="chakana-title">Chakana andina: {completedCount} de 8 clases completadas</title>
         <!-- Base stepped Andean Cross -->
         <path
           d="M44 4h40v20h20v20h20v40h-20v20H84v20H44v-20H24V84H4V44h20V24h20z"
@@ -69,7 +85,11 @@ function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string
 
         {#each chakanaNodes as node}
           {@const active = done.includes(node.slug)}
-          <a href={`/clases/${node.slug}/`}>
+          <a
+            href={`/clases/${node.slug}/`}
+            aria-label={`${lessonLabel(node.slug)}${active ? ' (completada)' : ''}`}
+            class="chakana-node"
+          >
             <rect
               x={node.x}
               y={node.y}
@@ -81,9 +101,9 @@ function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string
             />
             <text
               x={node.x + 12}
-              y={node.y + 13}
+              y={node.y + 12}
               text-anchor="middle"
-              font-family="Silkscreen, monospace"
+              font-family="var(--font-pixel)"
               font-size="8"
               fill={active ? '#14121F' : 'var(--sub)'}
             >
@@ -101,9 +121,27 @@ function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string
       ></div>
     </div>
 
-    <p class="mt-3 text-xs leading-relaxed text-[var(--sub)]">
-      Marca cada clase al terminarla para encender los 8 peldaños de la Chakana. Se guarda solo en tu navegador (<code class="font-mono text-[var(--laguna)]">localStorage</code>).
-    </p>
+    {#if completedCount === 8}
+      <div class="mt-4 border-2 border-[var(--inti)] bg-[color-mix(in_srgb,var(--inti-fill)_18%,transparent)] p-3 text-xs leading-relaxed text-[var(--ink)] flex items-start gap-2">
+        <Sparkles size={15} class="text-[var(--inti)] shrink-0 mt-0.5" />
+        <span><strong>Chakana completa · 8/8 clases dominadas.</strong> Siguiente paso: repasa la referencia rápida y lleva la lógica a Chopux en Rust.</span>
+      </div>
+    {:else}
+      <p class="mt-3 text-xs leading-relaxed text-[var(--sub)]">
+        Marca cada clase al terminarla para encender los 8 peldaños de la Chakana. Se guarda solo en tu navegador (<code class="font-mono text-[var(--laguna)]">localStorage</code>).
+      </p>
+    {/if}
+
+    {#if completedCount > 0}
+      <button
+        type="button"
+        onclick={resetProgress}
+        class="mt-4 inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-2 border border-[var(--line-strong)] bg-[var(--bg)] px-3 py-1.5 font-mono text-xs text-[var(--sub)] transition-colors hover:border-[var(--blood)] hover:text-[var(--blood)]"
+      >
+        <RotateCcw size={13} />
+        <span>Reiniciar progreso</span>
+      </button>
+    {/if}
   </aside>
 
   <!-- 8 Lessons list -->
@@ -130,7 +168,7 @@ function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string
                 {lesson.title}
               </h3>
               {#if isDone}
-                <CheckCircle2 size={15} class="text-[var(--inti)] shrink-0" />
+                <CircleCheck size={15} class="text-[var(--inti)] shrink-0" />
               {/if}
             </div>
             <p class="mt-1 text-sm text-[var(--sub)]">{lesson.summary}</p>
@@ -145,3 +183,10 @@ function badgeClass(status: 'verificada' | 'vm-parcial' | 'laboratorio'): string
     {/each}
   </div>
 </div>
+
+<style>
+  .chakana-node:focus-visible rect {
+    stroke: #22d3ee;
+    stroke-width: 3;
+  }
+</style>

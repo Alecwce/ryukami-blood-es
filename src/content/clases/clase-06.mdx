@@ -9,6 +9,8 @@ bloodVersion: "0.0.25"
 verifiedNote: "blood check: ok · VM reporta honestamente: host effects require native execution"
 ---
 
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
 Una de las ideas más potentes de **Blood** es que el mismo código que usa `std.sys.Fs` en producción se prueba con un sistema de archivos en memoria (`std.sys.MemFs`) **sin crear interfaces artificiales ni inyectar mocks manuales**.
 
 ## 1. Sustituyendo el disco con `provide`
@@ -49,3 +51,27 @@ En Rust sueles resolver esto de dos maneras:
 2. Usar un directorio temporal real en pruebas (`TempDir`).
 
 Blood incorpora la inversión de dependencias en el propio sistema de tipos mediante efectos.
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Qué hace exactamente provide { std.sys.MemFs } { ... } dentro de un test?'}
+  options={[
+    'Crea archivos temporales reales dentro de /tmp en Linux.',
+    'Redirige las llamadas de disco (std.sys.Fs / write_text) a un sistema de archivos en memoria aislado.',
+    'Desactiva los errores fails { std.sys.IoError } para que la prueba siempre pase.'
+  ]}
+  correctIndex={1}
+  explanation="MemFs vive exclusivamente en memoria durante el bloque provide: no deja archivos residuales ni arriesga sobrescribir datos reales del usuario."
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'Al ejecutar blood test --engine vm sin Clang 16+ sobre una prueba que usa std.sys.MemFs, ¿qué reporta el compilador?'}
+  options={[
+    'Ignora el bloque provide y marca el test como passed.',
+    'Lo rechaza honestamente (refused: host effects require native execution).',
+    'Instala Clang automáticamente en ~/.blood/bin.'
+  ]}
+  correctIndex={1}
+  explanation="La VM solo ejecuta pruebas puras. Las pruebas con efectos de host como MemFs se marcan como refused hasta compilar con Clang 16+ en modo nativo."
+/>

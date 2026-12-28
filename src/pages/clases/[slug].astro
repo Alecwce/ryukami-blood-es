@@ -1,6 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
-import { ArrowLeft, ArrowRight, CircleCheck, Clock } from '@lucide/svelte';
+import { ArrowLeft, ArrowRight, BookOpen, CircleCheck, Clock, Download } from '@lucide/svelte';
 import LessonCompleteButton from '../../components/LessonCompleteButton.svelte';
 import TocapuDivider from '../../components/TocapuDivider.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -19,7 +19,8 @@ export async function getStaticPaths() {
 }
 
 const { entry, prev, next } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const toc = headings.filter((h) => h.depth === 2);
 
 const badgeCls =
   entry.data.status === 'verificada'
@@ -35,10 +36,10 @@ const badgeCls =
 >
   <article class="wrap py-12 sm:py-16" data-pagefind-body>
     <nav aria-label="Ruta de la clase" class="mb-8 font-mono text-xs text-[var(--sub)] flex flex-wrap items-center gap-2">
-      <a href="/" class="hover:text-[var(--inti)] hover:underline">Inicio</a>
-      <span>/</span>
-      <a href="/#clases" class="hover:text-[var(--inti)] hover:underline">8 Clases</a>
-      <span>/</span>
+      <a href="/" class="inline-flex min-h-9 items-center hover:text-[var(--inti)] hover:underline">Inicio</a>
+      <span aria-hidden="true">/</span>
+      <a href="/#clases" class="inline-flex min-h-9 items-center hover:text-[var(--inti)] hover:underline">8 Clases</a>
+      <span aria-hidden="true">/</span>
       <span class="text-[var(--inti)]">Clase {String(entry.data.num).padStart(2, '0')}</span>
     </nav>
 
@@ -62,8 +63,61 @@ const badgeCls =
       </div>
     </header>
 
-    <div class="lesson-prose">
-      <Content />
+    <div class="xl:grid xl:grid-cols-[minmax(0,1fr)_250px] xl:gap-10 xl:items-start">
+      <div class="lesson-prose">
+        <Content />
+      </div>
+
+      <aside aria-label="En esta clase" class="hidden xl:block sticky top-24 space-y-5">
+        {toc.length > 0 && (
+          <div class="border-2 border-[var(--line-strong)] bg-[var(--surface)] p-4">
+            <p class="font-pixel text-[11px] text-[var(--inti)] mb-3">EN ESTA CLASE</p>
+            <ul class="space-y-1.5 text-xs font-mono">
+              {toc.map((heading) => (
+                <li>
+                  <a
+                    href={`#${heading.slug}`}
+                    class="block py-1 text-[var(--sub)] hover:text-[var(--inti)] hover:underline"
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="border-2 border-[var(--line-strong)] bg-[var(--surface)] p-4 space-y-2.5">
+          <p class="font-pixel text-[11px] text-[var(--laguna)]">ARCHIVOS</p>
+          <ul class="space-y-1 text-xs font-mono">
+            {[
+              ['/inicio/main.blood', 'inicio/main.blood'],
+              ['/inicio/extra.rs', 'inicio/extra.rs'],
+              ['/radar/main.blood', 'radar/main.blood'],
+              ['/radar/radar.rs', 'radar/radar.rs'],
+              ['/inventario.csv', 'inventario.csv'],
+            ].map(([href, label]) => (
+              <li>
+                <a
+                  href={href}
+                  download
+                  class="inline-flex min-h-8 items-center gap-1.5 text-[var(--sub)] hover:text-[var(--ink)] hover:underline"
+                >
+                  <Download size={12} class="shrink-0 text-[var(--inti)]" />
+                  <span>{label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a
+            href="/referencia/"
+            class="mt-2 flex min-h-9 items-center gap-1.5 border-t border-[var(--line)] pt-2.5 font-mono text-xs text-[var(--inti)] hover:underline"
+          >
+            <BookOpen size={13} />
+            <span>Referencia rápida</span>
+          </a>
+        </div>
+      </aside>
     </div>
 
     <div class="my-12">
@@ -74,7 +128,7 @@ const badgeCls =
       {prev ? (
         <a
           href={`/clases/${prev.id}/`}
-          class="group border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--inti)]"
+          class="group min-h-20 border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--inti)]"
         >
           <span class="flex items-center gap-1.5 font-mono text-xs text-[var(--sub)]">
             <ArrowLeft size={14} /> Clase anterior
@@ -86,7 +140,7 @@ const badgeCls =
       ) : (
         <a
           href="/"
-          class="group border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--inti)]"
+          class="group min-h-20 border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--inti)]"
         >
           <span class="flex items-center gap-1.5 font-mono text-xs text-[var(--sub)]">
             <ArrowLeft size={14} /> Volver al inicio
@@ -100,7 +154,7 @@ const badgeCls =
       {next ? (
         <a
           href={`/clases/${next.id}/`}
-          class="group border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 text-left sm:text-right transition-colors hover:border-[var(--inti)]"
+          class="group min-h-20 border-2 border-[var(--line-strong)] bg-[var(--surface)] p-5 text-left sm:text-right transition-colors hover:border-[var(--inti)]"
         >
           <span class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--sub)]">
             Siguiente clase <ArrowRight size={14} />
@@ -112,7 +166,7 @@ const badgeCls =
       ) : (
         <a
           href="/referencia/"
-          class="group border-2 border-[var(--inti)] bg-[var(--surface)] p-5 text-left sm:text-right transition-colors hover:bg-[var(--elevated)]"
+          class="group min-h-20 border-2 border-[var(--inti)] bg-[var(--surface)] p-5 text-left sm:text-right transition-colors hover:bg-[var(--elevated)]"
         >
           <span class="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--inti)]">
             Siguiente paso <ArrowRight size={14} />

@@ -9,6 +9,8 @@ bloodVersion: "0.0.25"
 verifiedNote: "Guía de laboratorio · blood check: ok · blood run requiere Clang 16+"
 ---
 
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
 Ya tenemos las piezas puras (`registro`, `agrupar`, `informe`) y la lectura tipada (`leer`). Solo falta conectar la entrada y salida en `pub fn main()`.
 
 ## 1. El punto de entrada en Blood `0.0.25`
@@ -50,3 +52,27 @@ review: 2
 1. **Solo lectura por defecto:** imprime el diagnóstico; jamás modifiques `~/.config` ni borres skills sin bandera explícita.
 2. **Salida determinista:** `ids.sort()` garantiza que dos ejecuciones siempre produzcan exactamente el mismo texto.
 3. **Errores claros:** si falta el archivo, propaga `std.sys.IoError` en lugar de imprimir un informe vacío falso.
+
+<PredictionChallenge
+  client:load
+  prompt={'Si ejecutas blood run inventario.csv en Blood 0.0.25, ¿qué contiene std.os.args()[0]?'}
+  options={[
+    'El nombre o ruta del ejecutable compilado (igual que Rust env::args().nth(0)).',
+    'El primer argumento del usuario: "inventario.csv".',
+    'Siempre la cadena vacía "".'
+  ]}
+  correctIndex={1}
+  explanation="En Blood 0.0.25 std.os.args()[0] ya es el primer argumento del usuario, no el nombre del binario. En Rust usarías env::args().nth(1)."
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Por qué un CLI diagnóstico de conflictos de skills debe ser solo lectura y ordenar los IDs antes de imprimir?'}
+  options={[
+    'Porque ordenar reduce el tamaño del binario nativo.',
+    'Para evitar borrar configuraciones del usuario y garantizar salida determinista reproducible.',
+    'Porque Blood no permite iterar un Map sin ordenarlo antes.'
+  ]}
+  correctIndex={1}
+  explanation="Un analizador seguro informa sin efectos destructivos y produce siempre la misma salida para la misma entrada, facilitando pruebas y automatización."
+/>

@@ -9,6 +9,8 @@ bloodVersion: "0.0.25"
 verifiedNote: "blood check: ok · ejecución de disco requiere Clang 16+ (nativo)"
 ---
 
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
 En **Blood**, una función no puede tocar el disco a escondidas. Si lee archivos, **debe declararlo en su firma**.
 
 ## 1. Efectos tipados (`needs` y `fails`)
@@ -51,3 +53,27 @@ sudo apt install clang lld
 ## 4. Regla de alcance
 
 Nuestro analizador **solo lee**: nunca llama `std.sys.write_text` en producción ni borra *skills* automáticamente. Antes de decidir qué instrucción gana, consulta las reglas oficiales del agente (por ejemplo [OpenCode skills](https://opencode.ai/docs/skills/)).
+
+<PredictionChallenge
+  client:load
+  prompt={'En Blood 0.0.25, ¿dónde se colocan exactamente las cláusulas needs y fails en la firma de una función?'}
+  options={[
+    'Antes del nombre de la función (needs { ... } fn leer()).',
+    'Entre los parámetros y la flecha -> str.',
+    'Después del tipo de retorno -> str.'
+  ]}
+  correctIndex={2}
+  explanation={'En Blood 0.0.25 las cláusulas de efecto y error van siempre después de -> U: fn leer(ruta: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed }.'}
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'¿Qué ocurre cuando leer(ruta) abre un archivo que SÍ existe pero está completamente vacío (0 bytes)?'}
+  options={[
+    'Devuelve "" (cadena vacía) sin error.',
+    'Lanza std.sys.IoError porque no hay filas.',
+    'Lanza std.Malformed por falta de cabecera CSV.'
+  ]}
+  correctIndex={0}
+  explanation={'Un archivo vacío es UTF-8 válido y legible: leer devuelve "" e informe("") devuelve "". IoError se reserva para fallos de E/S y Malformed para UTF-8 inválido.'}
+/>

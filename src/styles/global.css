@@ -23,9 +23,9 @@
 
   --shadow-pixel: light-dark(0 12px 30px rgba(20, 18, 31, 0.1), 0 18px 46px rgba(0, 0, 0, 0.45));
 
-  --font-pixel: "Silkscreen", ui-monospace, monospace;
+  --font-pixel: "Geist Pixel", "Geist Mono", ui-monospace, monospace;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -220,6 +220,99 @@
   border-color: color-mix(in srgb, var(--laguna) 55%, transparent);
   background-color: color-mix(in srgb, var(--laguna) 13%, transparent);
   color: var(--laguna);
+}
+
+/* Native <dialog> mobile navigation drawer */
+dialog.mobile-nav-dialog {
+  margin: 0 0 0 auto;
+  width: min(86vw, 320px);
+  height: 100dvh;
+  max-height: 100dvh;
+  background-color: var(--surface);
+  color: var(--ink);
+  border-left: 2px solid var(--inti);
+  padding: 0;
+  box-shadow: -18px 0 50px rgba(0, 0, 0, 0.55);
+}
+
+dialog.mobile-nav-dialog::backdrop {
+  background-color: rgba(5, 4, 12, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+/* Copyable code block toolbar injected cleanly on load */
+.code-shell {
+  border: 2px solid var(--line-strong);
+  background-color: #0b0a14;
+  overflow: hidden;
+}
+
+.code-shell-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(245, 241, 230, 0.16);
+  background-color: #161326;
+  padding: 0.4rem 0.75rem;
+}
+
+.code-shell-lang {
+  font-family: var(--font-pixel);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f4c430;
+}
+
+.code-shell-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid rgba(245, 241, 230, 0.25);
+  background-color: rgba(255, 255, 255, 0.04);
+  color: #f5f1e6;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.code-shell-copy:hover {
+  border-color: #f4c430;
+  color: #f4c430;
+}
+
+.code-shell-copy[data-copied="true"] {
+  border-color: #34d399;
+  color: #34d399;
+}
+
+.code-shell > pre.astro-code,
+.code-shell > pre {
+  border: 0;
+  margin: 0;
+}
+
+/* Shiki highlighted block inside BloodRustComparator */
+.shiki-box pre.shiki {
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.58;
+}
+
+.shiki-box code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Native <dialog> top-layer animation */

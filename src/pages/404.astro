@@ -1,0 +1,50 @@
+---
+import { ArrowLeft, BookOpen, Compass } from '@lucide/svelte';
+import PixelDragonLlama from '../components/PixelDragonLlama.astro';
+import TocapuDivider from '../components/TocapuDivider.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { COURSE_META } from '../lib/courseData';
+---
+
+<BaseLayout
+  title={`404 · Ruta no encontrada · ${COURSE_META.title}`}
+  description="El sendero que buscas no existe en el taller andino de Blood desde Cero ES."
+  noIndex={true}
+>
+  <section class="wrap py-20 sm:py-28">
+    <div class="pixel-frame mx-auto max-w-2xl p-8 sm:p-12 text-center space-y-6">
+      <div class="mx-auto w-28 sm:w-36 pixel-float">
+        <PixelDragonLlama />
+      </div>
+
+      <span class="badge-pixel badge-blood font-pixel">ERROR 404 // SENDERO PERDIDO</span>
+
+      <h1 class="text-2xl sm:text-4xl text-[var(--ink)]">
+        SENDERO NO ENCONTRADO
+      </h1>
+
+      <p class="mx-auto max-w-[46ch] text-base text-[var(--sub)]">
+        Esta ruta no aparece en el mapa de las 8 clases ni en la referencia de <code class="font-mono text-[var(--laguna)]">Blood v{COURSE_META.bloodVersion}</code>. Usa el buscador (<kbd class="border border-[var(--line-strong)] bg-[var(--elevated)] px-1.5 py-0.5 text-xs text-[var(--inti)]">/</kbd>) o vuelve a un camino seguro.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <a href="/" class="btn-blood min-h-11">
+          <ArrowLeft size={15} />
+          <span>Volver al inicio</span>
+        </a>
+        <a href="/clases/clase-01/" class="btn-ghost min-h-11">
+          <Compass size={15} />
+          <span>Clase 01</span>
+        </a>
+        <a href="/referencia/" class="btn-ghost min-h-11">
+          <BookOpen size={15} />
+          <span>Referencia</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-14">
+      <TocapuDivider tone="inti" />
+    </div>
+  </section>
+</BaseLayout>

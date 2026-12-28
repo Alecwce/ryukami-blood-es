@@ -1,12 +1,15 @@
 ---
-import '@fontsource/silkscreen/400.css';
-import '@fontsource/silkscreen/700.css';
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
-import '@fontsource/ibm-plex-sans/700.css';
-import '@fontsource-variable/jetbrains-mono';
+import 'geist/css/pixel.css';
+import 'geist/css/mono.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-sans/latin-700.css';
+import '@fontsource/ibm-plex-sans/latin-ext-400.css';
+import '@fontsource/ibm-plex-sans/latin-ext-600.css';
+import '@fontsource/ibm-plex-sans/latin-ext-700.css';
 import '../styles/global.css';
+import MobileNav from '../components/MobileNav.svelte';
 import PixelDragonLlama from '../components/PixelDragonLlama.astro';
 import SearchModal from '../components/SearchModal.svelte';
 import ThemeToggle from '../components/ThemeToggle.svelte';
@@ -15,10 +18,14 @@ import { COURSE_META } from '../lib/courseData';
 interface Props {
   title: string;
   description: string;
+  noIndex?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, noIndex = false } = Astro.props;
 const currentPath = Astro.url.pathname;
+const siteOrigin = Astro.site ?? new URL('https://learn.ryukamilabs.com');
+const canonicalUrl = new URL(currentPath, siteOrigin).toString();
+const ogImageUrl = new URL('/og-blood-es.png', siteOrigin).toString();
 ---
 
 <!doctype html>
@@ -39,9 +46,23 @@ const currentPath = Astro.url.pathname;
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noIndex && <meta name="robots" content="noindex, follow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="Blood desde Cero ES · Ryukami Academy" />
+    <meta property="og:locale" content="es_PE" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Blood desde Cero ES · Taller Andino de Alex II Lazo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
   </head>
   <body class="flex min-h-[100dvh] flex-col">
     <a
@@ -54,7 +75,7 @@ const currentPath = Astro.url.pathname;
     <header class="sticky top-0 z-40 border-b-2 border-[var(--line-strong)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] backdrop-blur-md">
       <div class="scroll-progress h-[3px] w-full bg-[var(--blood-fill)]" aria-hidden="true"></div>
       <div class="wrap flex h-16 items-center justify-between gap-3">
-        <a href="/" class="flex items-center gap-2.5 min-w-0 group">
+        <a href="/" class="flex items-center gap-2.5 min-w-0 py-1 group">
           <span class="block h-9 w-9 shrink-0">
             <PixelDragonLlama mark={true} />
           </span>
@@ -68,22 +89,24 @@ const currentPath = Astro.url.pathname;
           </span>
         </a>
 
-        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-6 font-mono text-xs font-semibold">
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-5 font-mono text-xs font-semibold">
           <a
             href="/#clases"
-            class={`transition-colors hover:text-[var(--inti)] ${currentPath.startsWith('/clases') ? 'text-[var(--inti)]' : 'text-[var(--sub)]'}`}
+            aria-current={currentPath.startsWith('/clases') ? 'page' : undefined}
+            class={`inline-flex min-h-9 items-center px-1.5 transition-colors hover:text-[var(--inti)] ${currentPath.startsWith('/clases') ? 'text-[var(--inti)]' : 'text-[var(--sub)]'}`}
           >
             8 Clases
           </a>
           <a
             href="/#comparador"
-            class="text-[var(--sub)] transition-colors hover:text-[var(--inti)]"
+            class="inline-flex min-h-9 items-center px-1.5 text-[var(--sub)] transition-colors hover:text-[var(--inti)]"
           >
             Blood vs Rust
           </a>
           <a
             href="/referencia/"
-            class={`transition-colors hover:text-[var(--inti)] ${currentPath.startsWith('/referencia') ? 'text-[var(--inti)]' : 'text-[var(--sub)]'}`}
+            aria-current={currentPath.startsWith('/referencia') ? 'page' : undefined}
+            class={`inline-flex min-h-9 items-center px-1.5 transition-colors hover:text-[var(--inti)] ${currentPath.startsWith('/referencia') ? 'text-[var(--inti)]' : 'text-[var(--sub)]'}`}
           >
             Referencia
           </a>
@@ -92,6 +115,7 @@ const currentPath = Astro.url.pathname;
         <div class="flex items-center gap-2">
           <SearchModal client:load />
           <ThemeToggle client:load />
+          <MobileNav client:load currentPath={currentPath} />
         </div>
       </div>
     </header>
@@ -113,20 +137,82 @@ const currentPath = Astro.url.pathname;
         </div>
 
         <div class="flex flex-wrap items-center gap-4 font-mono text-xs">
-          <a href={COURSE_META.siteUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--laguna)] hover:underline">
+          <a href={COURSE_META.siteUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-9 items-center text-[var(--laguna)] hover:underline">
             ryukamilabs.com
           </a>
-          <a href={COURSE_META.bloodRepo} target="_blank" rel="noopener noreferrer" class="text-[var(--sub)] hover:text-[var(--ink)] hover:underline">
+          <a href={COURSE_META.bloodRepo} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-9 items-center text-[var(--sub)] hover:text-[var(--ink)] hover:underline">
             anomalyco/blood
           </a>
-          <a href={COURSE_META.bloodDocs} target="_blank" rel="noopener noreferrer" class="text-[var(--sub)] hover:text-[var(--ink)] hover:underline">
+          <a href={COURSE_META.bloodDocs} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-9 items-center text-[var(--sub)] hover:text-[var(--ink)] hover:underline">
             blood-lang.org
           </a>
-          <a href="/referencia/" class="text-[var(--inti)] hover:underline">
+          <a href="/referencia/" class="inline-flex min-h-9 items-center text-[var(--inti)] hover:underline">
             Cheat-sheet
           </a>
         </div>
       </div>
     </footer>
+
+    <script is:inline>
+      (() => {
+        const LANG_MAP = {
+          rust: 'Rust',
+          blood: 'Blood',
+          bash: 'Terminal',
+          sh: 'Shell',
+          text: 'Salida',
+          plaintext: 'Texto',
+          csv: 'CSV',
+        };
+
+        const blocks = document.querySelectorAll('.lesson-prose pre, pre[data-copyable-pre]');
+        for (const pre of blocks) {
+          if (pre.closest('.code-shell')) continue;
+          const rawLang =
+            pre.getAttribute('data-lang') ||
+            pre.getAttribute('data-language') ||
+            (pre.querySelector('code')?.className.match(/language-([\w-]+)/)?.[1] ?? 'text');
+          const key = rawLang.toLowerCase();
+          const label = LANG_MAP[key] || key.toUpperCase();
+
+          const shell = document.createElement('div');
+          shell.className = 'code-shell';
+
+          const bar = document.createElement('div');
+          bar.className = 'code-shell-bar';
+
+          const tag = document.createElement('span');
+          tag.className = 'code-shell-lang';
+          tag.textContent = label;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'code-shell-copy';
+          btn.setAttribute('aria-label', `Copiar bloque de ${label}`);
+          btn.textContent = 'Copiar';
+          btn.addEventListener('click', async () => {
+            const text = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+            try {
+              await navigator.clipboard.writeText(text);
+              btn.dataset.copied = 'true';
+              btn.textContent = 'Copiado';
+              setTimeout(() => {
+                delete btn.dataset.copied;
+                btn.textContent = 'Copiar';
+              }, 2000);
+            } catch {
+              btn.textContent = 'Error';
+              setTimeout(() => {
+                btn.textContent = 'Copiar';
+              }, 1600);
+            }
+          });
+
+          bar.append(tag, btn);
+          pre.parentNode?.insertBefore(shell, pre);
+          shell.append(bar, pre);
+        }
+      })();
+    </script>
   </body>
 </html>

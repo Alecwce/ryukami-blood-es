@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://learn.ryukamilabs.com/sitemap-index.xml

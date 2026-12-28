@@ -165,7 +165,7 @@ test "empty inventory" {
 test "three sources" {
     assert extra_definitions(3) == 2
 }`,
-    rustTitle: 'Rust 1.100.1 (public/radar.rs)',
+    rustTitle: 'Rust 1.100.1 (public/inicio/extra.rs)',
     rustCode: `fn extra_definitions(copies: u64) -> u64 {
     copies.saturating_sub(1)
 }

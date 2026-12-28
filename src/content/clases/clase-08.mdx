@@ -9,9 +9,11 @@ bloodVersion: "0.0.25"
 verifiedNote: "Equivalente Rust ejecutado real: deploy: 1 / review: 2"
 ---
 
+import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+
 Cerramos la temporada piloto comparando el **analizador completo** en ambos lenguajes sobre exactamente el mismo [`/inventario.csv`](/inventario.csv).
 
-## 1. Implementación equivalente en Rust (`public/radar/radar.rs`)
+## 1. Implementación equivalente en Rust ([`/radar/radar.rs`](/radar/radar.rs))
 
 ```rust
 use std::{collections::BTreeMap, env, fs, io};
@@ -66,3 +68,27 @@ review: 2
 2. **Mantén el núcleo en Rust:** implementa el doctor de conflictos de `SKILL.md` en Rust dentro de Chopux (`read-only` + tests).
 3. **Conserva Blood en laboratorio:** cada vez que salga una versión nueva (`blood update`), vuelve a correr `blood test --engine vm` y documenta qué cambió antes de publicar otra clase.
 4. **Plantilla para tu siguiente entrega:** *Pregunta → Entorno (`versión/SO/arch`) → Prueba mínima → Error real o predicción → Reto → Cambios si actualiza Blood.*
+
+<PredictionChallenge
+  client:load
+  prompt={'Con /inventario.csv (review x3, deploy x2, format x1), ¿qué salida exacta imprime radar.rs?'}
+  options={[
+    'deploy: 2 / format: 1 / review: 3',
+    'deploy: 1 / review: 2',
+    'review: 2 / deploy: 1 (ordenado por frecuencia)'
+  ]}
+  correctIndex={1}
+  explanation="BTreeMap ordena alfabéticamente por ID, descarta format (0 copias extra) e imprime solo las definiciones adicionales: deploy: 1 y review: 2."
+/>
+
+<PredictionChallenge
+  client:load
+  prompt={'Tras comparar Blood 0.0.25 y Rust 1.100.1, ¿qué decisión técnica es la más honesta para Chopux hoy?'}
+  options={[
+    'Migrar todo el núcleo comercial de Chopux a Blood 0.0.25 de inmediato.',
+    'Mantener el núcleo en Rust estable y conservar Blood para laboratorio, pruebas de conceptos y enseñanza.',
+    'Eliminar las pruebas automáticas hasta que Blood llegue a 1.0.'
+  ]}
+  correctIndex={1}
+  explanation="Blood 0.0.25 es excelente para aprender y experimentar efectos tipados, pero sigue en pre-alfa con cambios rompientes. Producción va en Rust."
+/>

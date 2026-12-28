@@ -12,13 +12,13 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
+    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/svelte": "^9.1.7",
-    "@fontsource-variable/jetbrains-mono": "^6.0.1",
     "@fontsource/ibm-plex-sans": "^6.0.1",
-    "@fontsource/silkscreen": "^6.0.0",
     "@lucide/svelte": "^1.96.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
+    "geist": "^1.10.0",
     "svelte": "^5.63.0",
     "tailwindcss": "^4.3.5"
   },
@@ -26,6 +26,7 @@
     "@astrojs/check": "^0.9.6",
     "@biomejs/biome": "^2.6.12",
     "pagefind": "^1.6.0",
+    "shiki": "^4.8.2",
     "typescript": "^6.0.3"
   }
 }
