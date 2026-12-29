@@ -30,7 +30,7 @@ blood test
 blood profile
 blood bench
 
-# 5. Compilar binario web sin imports (75 KB)
+# 5. Compilar binario web sin imports (98 KB)
 ./scripts/build-wasm.sh
 ```
 
@@ -42,9 +42,36 @@ Como Blood está en **`v0.0.25`**, fija siempre la versión probada en tus notas
 2. Si un ejemplo se rompe, consulta `blood guide upgrading` y `blood guide traps`.
 3. Publica cada cambio con fecha y versión (`Probado en Blood v0.0.25 · Linux x86_64`).
 
-## 3. Siguiente misión en Ryukami Labs
+## 3. Caso real en producción: `chopux-blood` v0.5.0 vs Rust `1.100.1`
 
-- **Para producción:** implementa el diagnóstico de `SKILL.md` en **Rust** dentro de **Chopux**.
+Con todo lo visto en este curso construimos [`Alecwce/chopux-blood`](https://github.com/Alecwce/chopux-blood) (**`v0.5.0`**, licencia MIT, `11` módulos, `38/38` pruebas, `0` hallazgos en `blood lint`, binario ELF de **`725 KB`** / `.deb` de **`293 KB`** que depende únicamente de `libc.so.6`).
+
+### Optimización guiada por `blood profile --alloc`
+
+Medido sobre `-- ~/.gemini/skills ~/.agents/skills` tras eliminar el clonado completo en `metadata.blood`, las listas `Vec` por archivo en `scanner.blood` y pre-reservar `Bytes`:
+
+| Métrica | Antes (`v0.3.0`) | Después (`v0.4.0`) | Reducción |
+| :--- | ---: | ---: | ---: |
+| Allocations | `22.0K` | **`10.5K`** | **−52.3 %** |
+| Memoria asignada | `8.3 MiB` | **`3.4 MiB`** | **−59.0 %** |
+| Wall time (mediana) | `10.10 ms` | **`8.58 ms`** | **−15.0 %** |
+
+### Benchmark honesto (600 archivos · 4 raíces · paridad JSON 100 %)
+
+Comparado contra una reimplementación equivalente en **Rust `1.100.1` (`std` puro)** con SHA-256 FIPS 180-4, YAML multilínea, `.mdc`, `agents/openai.yaml` y symlinks (`20` rondas alternadas, CPU `x86-64-v3`, todos `stripped`):
+
+| Escáner | `v0.4.0` (carga baja) | `v0.5.0` mediana / mín | Binario stripped |
+| :--- | ---: | ---: | ---: |
+| **Blood `0.0.25` (cold)** | `26.309 ms` | `49.387 ms` / `30.102 ms` | `742 352 B` *(CLI + TUI + sync + cache + diff)* |
+| **Blood `0.0.25` (warm cache JSON)** | `37.214 ms` | `51.796 ms` / `27.819 ms` | `742 352 B` |
+| **Rust `1.100.1` (`overflow-checks=yes`)** | `21.052 ms` | `36.586 ms` / `23.584 ms` | `464 672 B` *(solo CLI)* |
+| **Rust `1.100.1` (default release)** | `19.769 ms` | `37.812 ms` / `19.760 ms` | `463 640 B` *(solo CLI)* |
+
+> **Lección honesta:** Blood `0.0.25` (pre-alfa) corre a **~1.3×** de Rust `1.100.1`. Además, en corpus pequeños (600 archivos) con la *page cache* de Linux caliente, deserializar y reescribir la caché JSON (`--cache`) resultó **más lento** que releer los archivos desde RAM: medir siempre le gana a adivinar.
+
+## 4. Siguiente misión en Ryukami Labs
+
+- **Instala y prueba `chopux-blood`:** descarga el `.deb` o `.tar.gz` desde [Releases v0.5.0](https://github.com/Alecwce/chopux-blood/releases/tag/v0.5.0) y ejecuta `chopux-blood --tui --auto`.
 - **Para comunidad:** crea ejemplos reproducibles, reporta bugs reales a `anomalyco/blood` y comparte tus resultados comparativos.
 
 <PredictionChallenge
