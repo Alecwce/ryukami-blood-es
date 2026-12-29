@@ -175,9 +175,9 @@ export const LESSONS_META: LessonMeta[] = [
     season: 2,
     title: 'WebAssembly (wasm32) en el navegador',
     shortTitle: 'Playground WASM',
-    summary: 'Compila Blood 0.0.25 a un binario wasm32 de 75 KB sin imports y pruébalo en vivo.',
+    summary: 'Compila Blood 0.0.25 a un binario wasm32 de 98 KB (CLI + JSON) y pruébalo en vivo.',
     status: 'verificada',
-    statusLabel: 'WASM Real · 75 KB',
+    statusLabel: 'WASM Real · 98 KB',
     duration: '18 min',
   },
   {

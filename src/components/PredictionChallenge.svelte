@@ -1,14 +1,15 @@
 <script lang="ts">
-import { CircleHelp, RotateCcw } from '@lucide/svelte';
+import { CircleHelp, Lightbulb, RotateCcw } from '@lucide/svelte';
 
 interface Props {
   prompt: string;
   options: string[];
   correctIndex: number;
   explanation: string;
+  hint?: string;
 }
 
-const { prompt, options, correctIndex, explanation }: Props = $props();
+const { prompt, options, correctIndex, explanation, hint }: Props = $props();
 let chosen = $state<number | null>(null);
 const revealed = $derived(chosen !== null);
 const isCorrect = $derived(chosen === correctIndex);
@@ -32,6 +33,15 @@ const isCorrect = $derived(chosen === correctIndex);
     {/if}
   </div>
   <p class="mt-2.5 text-sm font-medium text-[var(--ink)]">{prompt}</p>
+
+  {#if hint}
+    <details class="mt-3 border border-[var(--line-strong)] bg-[var(--elevated)] px-3 py-2 text-xs text-[var(--sub)]">
+      <summary class="flex cursor-pointer items-center gap-1.5 font-mono font-semibold text-[var(--laguna)] select-none">
+        <Lightbulb size={13} /> Ver pista antes de responder
+      </summary>
+      <p class="mt-2 leading-relaxed text-[var(--ink)]">{hint}</p>
+    </details>
+  {/if}
 
   <div class="mt-4 grid gap-2.5">
     {#each options as option, idx}

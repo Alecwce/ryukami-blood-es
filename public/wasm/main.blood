@@ -1,7 +1,33 @@
 namespace radar_wasm
 
+@derive(std.Json)
+struct SkillDiag {
+    id: str,
+    copias: u64,
+    extra: u64,
+    severidad: str,
+}
+
+@derive(std.Json)
+struct DiagReport {
+    total_ids: u64,
+    conflictos: u64,
+    motor: str,
+    items: Vec<SkillDiag>,
+}
+
 fn extra_definitions(copies: u64) -> u64 {
     if copies > 1 { copies - 1 } else { 0 }
+}
+
+fn severidad(extra: u64) -> str {
+    if extra == 0 {
+        "ok"
+    } else if extra == 1 {
+        "revisar"
+    } else {
+        "critico"
+    }
 }
 
 fn registro(linea: str) -> Option<(str, str)> {
@@ -40,6 +66,36 @@ fn informe(texto: str) -> str {
     salida
 }
 
+fn informe_json(texto: str) -> str {
+    let grupos = agrupar(texto)
+    let ids = Vec.new<str>()
+    for id in grupos.keys_view() { ids.push(id.clone()) }
+    ids.sort()
+    let items = Vec.new<SkillDiag>()
+    let conflictos: u64 = 0
+    for id in ids {
+        if grupos.lookup(id) is .Some(fuentes) {
+            let copias = fuentes.len()
+            let extra = extra_definitions(copias)
+            if extra > 0 { conflictos = conflictos + 1u64 }
+            items.push(SkillDiag {
+                id: id.clone(),
+                copias: copias,
+                extra: extra,
+                severidad: severidad(extra),
+            })
+        }
+    }
+    let total = items.len()
+    let report = DiagReport {
+        total_ids: total,
+        conflictos: conflictos,
+        motor: "blood-0.0.25-wasm32",
+        items: items,
+    }
+    std.json.encode(report)
+}
+
 @export("extra_definitions")
 pub fn wasm_extra_definitions(copies: u64) -> u64 {
     extra_definitions(copies)
@@ -49,6 +105,18 @@ pub fn wasm_extra_definitions(copies: u64) -> u64 {
 pub fn wasm_analizar_csv(input: [u8], mut out: [u8]) -> i32 {
     let texto = try { std.text.from_utf8_slice(input)? } catch { _ => { return -1 } }
     let res = informe(texto)
+    let bytes = std.bytes.of_str(res)
+    if bytes.len() > out.len() { return -2 }
+    for i in 0..bytes.len() {
+        out[i] = bytes[i]
+    }
+    bytes.len().to_i32()
+}
+
+@export("diagnosticar_json")
+pub fn wasm_diagnosticar_json(input: [u8], mut out: [u8]) -> i32 {
+    let texto = try { std.text.from_utf8_slice(input)? } catch { _ => { return -1 } }
+    let res = informe_json(texto)
     let bytes = std.bytes.of_str(res)
     if bytes.len() > out.len() { return -2 }
     for i in 0..bytes.len() {
@@ -68,4 +136,14 @@ test "wasm extra_definitions" {
 test "wasm informe puro" {
     let csv = "id,origen\nreview,global\ndeploy,proyecto\nreview,proyecto\nformat,global\ndeploy,equipo\nreview,equipo\n"
     assert informe(csv) == "deploy: 1\nreview: 2\n"
+}
+
+test "wasm informe json" {
+    let csv = "id,origen\nreview,global\ndeploy,proyecto\nreview,proyecto\nformat,global\ndeploy,equipo\nreview,equipo\n"
+    let j = informe_json(csv)
+    assert j.contains("deploy")
+    assert j.contains("review")
+    assert j.contains("critico")
+    assert j.contains("revisar")
+    assert j.contains("ok")
 }

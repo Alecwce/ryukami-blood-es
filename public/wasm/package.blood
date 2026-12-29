@@ -3,7 +3,7 @@ Package {
     version: "0.1.0"
     entry: "radar_wasm.main"
     ffi: Ffi {
-        symbols: ["extra_definitions", "analizar_csv"]
+        symbols: ["extra_definitions", "analizar_csv", "diagnosticar_json"]
         common: Link {
             ld_flags: ["--export-memory"]
         }

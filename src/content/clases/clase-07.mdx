@@ -60,6 +60,7 @@ review: 2
     'Siempre la cadena vacía "".'
   ]}
   correctIndex={1}
+  hint={'Recuerda que Blood 0.0.25 NO replica la convención de C/Rust donde argv[0] es el ejecutable.'}
   explanation="En Blood 0.0.25 std.os.args()[0] ya es el primer argumento del usuario, no el nombre del binario. En Rust usarías env::args().nth(1)."
 />
 

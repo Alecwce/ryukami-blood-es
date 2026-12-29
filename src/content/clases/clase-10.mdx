@@ -60,6 +60,7 @@ salida.push(Skill { id: id.clone(), copias: n })
     'Porque push solo acepta literales de texto.'
   ]}
   correctIndex={1}
+  hint={'Fíjate en la pista literal del compilador: "id is a for element the loop borrows".'}
   explanation={'Guardar una vista prestada de un bucle dentro de una colección devuelta provoca view_escapes; id.clone() entrega propiedad clara al struct Skill.'}
 />
 

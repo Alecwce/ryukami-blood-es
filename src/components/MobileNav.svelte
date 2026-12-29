@@ -11,6 +11,7 @@ let isOpen = $state(false);
 
 const links = [
   { href: '/', label: 'Inicio', match: (p: string) => p === '/' },
+  { href: '/#paso-a-paso', label: 'Paso a paso', match: () => false },
   { href: '/#playground', label: 'Playground WASM', match: () => false },
   { href: '/#clases', label: '15 Clases', match: (p: string) => p.startsWith('/clases') },
   { href: '/#comparador', label: 'Blood vs Rust', match: () => false },

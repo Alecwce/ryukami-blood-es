@@ -3,10 +3,12 @@ import { BookOpen, Download, ShieldAlert } from '@lucide/svelte';
 import { codeToHtml } from 'shiki';
 import AndeanHeroScene from '../components/AndeanHeroScene.astro';
 import BloodRustComparator from '../components/BloodRustComparator.svelte';
+import BloodTerm from '../components/BloodTerm.svelte';
 import BloodWasmPlayground from '../components/BloodWasmPlayground.svelte';
 import ChakanaProgress from '../components/ChakanaProgress.svelte';
 import HeroContinueCta from '../components/HeroContinueCta.svelte';
 import PixelDragonLlama from '../components/PixelDragonLlama.astro';
+import StepByStepTracer from '../components/StepByStepTracer.svelte';
 import TocapuDivider from '../components/TocapuDivider.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { COMPARE_TABS, COURSE_META } from '../lib/courseData';
@@ -30,7 +32,7 @@ for (const tab of COMPARE_TABS) {
       <div class="lg:col-span-7 space-y-6">
         <div class="flex flex-wrap items-center gap-2">
           <span class="badge-pixel badge-blood">BLOOD v{COURSE_META.bloodVersion} · PRE-ALFA</span>
-          <span class="badge-pixel badge-ok">NATIVO + WASM 75 KB</span>
+          <span class="badge-pixel badge-ok">NATIVO + WASM 98 KB</span>
           <span class="badge-pixel badge-inti">15 CLASES · JUNÍN, PE</span>
         </div>
 
@@ -91,12 +93,34 @@ for (const tab of COMPARE_TABS) {
 
   <TocapuDivider tone="inti" />
 
+  <!-- EJECUTOR PASO A PASO + GLOSARIO RÁPIDO -->
+  <section id="paso-a-paso" class="wrap py-16 sm:py-20 space-y-6">
+    <div class="max-w-3xl space-y-3">
+      <h2 class="text-xl sm:text-2xl text-[var(--ink)]">ENTIENDE BLOOD PASO A PASO</h2>
+      <p class="text-base text-[var(--sub)]">
+        Haz clic en cualquier palabra subrayada para abrir su explicación simple:
+        <BloodTerm client:load id="view-str" /> ·
+        <BloodTerm client:load id="needs" /> ·
+        <BloodTerm client:load id="fails" /> ·
+        <BloodTerm client:load id="provide" /> ·
+        <BloodTerm client:load id="memfs" /> ·
+        <BloodTerm client:load id="view-escapes" /> ·
+        <BloodTerm client:load id="derive-json" /> ·
+        <BloodTerm client:load id="export" />.
+      </p>
+    </div>
+
+    <StepByStepTracer client:load />
+  </section>
+
+  <TocapuDivider tone="inti" />
+
   <!-- PLAYGROUND WEBASSEMBLY REAL -->
   <section id="playground" class="wrap py-16 sm:py-20 space-y-6">
     <div class="max-w-2xl space-y-3">
       <h2 class="text-xl sm:text-2xl text-[var(--ink)]">PRUÉBALO EN VIVO · BLOOD EN WEBASSEMBLY</h2>
       <p class="text-base text-[var(--sub)]">
-        Este analizador ejecuta el binario <code class="font-mono text-[var(--laguna)]">blood_radar.wasm</code> (75 KB, 0 imports) compilado directamente desde <a href="/wasm/main.blood" download class="text-[var(--inti)] underline">Blood 0.0.25</a> en tu navegador, sin servidor.
+        Este analizador ejecuta el binario <code class="font-mono text-[var(--laguna)]">blood_radar.wasm</code> (98 KB, 0 imports, con <code class="font-mono text-[var(--inti)]">diagnosticar_json</code>) compilado directamente desde <a href="/wasm/main.blood" download class="text-[var(--inti)] underline">Blood 0.0.25</a> en tu navegador, sin servidor.
       </p>
     </div>
 
@@ -221,7 +245,7 @@ review,equipo</code></pre>
             ['public/radar/main.blood', 'Clases 03–08 · 3/3 nativo (MemFs)', '/radar/main.blood'],
             ['public/radar/radar.rs', 'Clase 08 · CLI Rust equivalente', '/radar/radar.rs'],
             ['public/laboratorio/main.blood', 'Clases 09–14 · 5/5 nativo', '/laboratorio/main.blood'],
-            ['public/wasm/blood_radar.wasm', 'Clase 13 · wasm32 (75 KB, 0 imports)', '/wasm/blood_radar.wasm'],
+            ['public/wasm/blood_radar.wasm', 'Clase 13 · wasm32 (98 KB, JSON + CLI)', '/wasm/blood_radar.wasm'],
           ].map(([name, desc, href]) => (
             <a href={href} download class="border border-[var(--line-strong)] bg-[var(--surface)] p-3.5 hover:border-[var(--inti)] transition-colors">
               <p class="font-mono text-xs font-semibold text-[var(--inti)]">{name}</p>

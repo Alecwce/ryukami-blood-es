@@ -10,10 +10,17 @@ verifiedNote: "blood test --engine vm: test \"orden estable\" passed"
 ---
 
 import PredictionChallenge from '../../components/PredictionChallenge.svelte';
+import StepByStepTracer from '../../components/StepByStepTracer.svelte';
 
 Recordemos la trampa de la **Clase 2**: no puedes sumar todo antes de agrupar por `id`. Aquí usamos `Map<str, Vec<str>>` (ambos están en el `@prelude` de Blood `0.0.25`, no hace falta importar `std.collections`).
 
 ## 1. Agrupando filas por `id`
+
+Prueba primero cómo se llena el mapa fila por fila:
+
+<div class="my-6">
+  <StepByStepTracer client:load />
+</div>
 
 ```blood
 fn agrupar(texto: str) -> Map<str, Vec<str>> {
@@ -78,5 +85,6 @@ test "orden estable" {
     "Porque `ids.sort()` solo conserva las dos primeras llaves."
   ]}
   correctIndex={1}
+  hint={'Revisa cuántas veces aparece "format" en inventario.csv y qué condición usa "if extra > 0".'}
   explanation="`agrupar(a).len()` es `3` (`review`, `deploy`, `format`), pero el informe solo imprime conflictos (`extra > 0`)."
 />

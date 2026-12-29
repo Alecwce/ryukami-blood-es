@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-sans/latin-ext-400.css';
 import '@fontsource/ibm-plex-sans/latin-ext-600.css';
 import '@fontsource/ibm-plex-sans/latin-ext-700.css';
 import '../styles/global.css';
+import GlossaryDrawer from '../components/GlossaryDrawer.svelte';
 import MobileNav from '../components/MobileNav.svelte';
 import PixelDragonLlama from '../components/PixelDragonLlama.astro';
 import SearchModal from '../components/SearchModal.svelte';
@@ -91,6 +92,12 @@ const ogImageUrl = new URL('/og-blood-es.png', siteOrigin).toString();
 
         <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-5 font-mono text-xs font-semibold">
           <a
+            href="/#paso-a-paso"
+            class="inline-flex min-h-9 items-center px-1.5 text-[var(--sub)] transition-colors hover:text-[var(--inti)]"
+          >
+            Paso a paso
+          </a>
+          <a
             href="/#playground"
             class="inline-flex min-h-9 items-center px-1.5 text-[var(--sub)] transition-colors hover:text-[var(--inti)]"
           >
@@ -119,6 +126,7 @@ const ogImageUrl = new URL('/og-blood-es.png', siteOrigin).toString();
         </nav>
 
         <div class="flex items-center gap-2">
+          <GlossaryDrawer client:load />
           <SearchModal client:load />
           <ThemeToggle client:load />
           <MobileNav client:load currentPath={currentPath} />
